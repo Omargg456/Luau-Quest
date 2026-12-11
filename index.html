@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
-  <title>Luau Quest v4.3 | منصة تعلّم برمجة روبلوكس التفاعلية</title>
+  <title>Luau Quest v5.0 | منصة تعلّم برمجة روبلوكس التفاعلية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
@@ -17,7 +17,7 @@
     <div class="brand">
       <div class="brand-icon">⚡</div>
       <div>
-        <h1>Luau Quest <span class="ver-tag">v4.3 🔒</span></h1>
+        <h1>Luau Quest <span class="ver-tag">v5.0 🔒</span></h1>
         <span class="brand-sub">بيئة تعلّم ومحاكي روبلوكس (Client / Server / Modules / Remotes)</span>
       </div>
     </div>
@@ -40,7 +40,7 @@
     <section id="view-roadmap" class="view active">
       <div class="hero-card">
         <div>
-          <span class="badge badge-accent">الإصدار 4.3 — آمن وجاهز لـ GitHub Pages</span>
+          <span class="badge badge-accent">الإصدار 5.0 — آمن وجاهز لـ GitHub Pages</span>
           <h2>خريطة تعلّم برمجة روبلوكس (Luau)</h2>
           <p>ادرس الشرح المنظّم، حل الكويزات المتنوعة، واكسر بوابات الـ Roadblock بمشاريع أحادية أو متعددة السكريبتات (Server / Local / Module + RemoteEvents).</p>
         </div>
@@ -51,6 +51,8 @@
           </div>
         </div>
       </div>
+      <div id="track-tabs" class="track-tabs" role="tablist" aria-label="المسارات التعليمية"></div>
+      <div id="track-desc-bar" class="track-desc-bar"></div>
       <div class="roadmap-toolbar">
         <span class="roadmap-toolbar-title">مسار التعلّم التفاعلي</span>
         <div class="view-toggle" role="group" aria-label="تبديل عرض الخريطة">
@@ -92,7 +94,7 @@
       <div class="lesson-banner sandbox-banner">
         <div class="node-meta"><span class="badge badge-video">🧪 Mini Roblox Studio</span><span class="badge badge-game">Server + Client + Module + RemoteEvents</span></div>
         <h2>مختبر روبلوكس الحر (Studio Sandbox)</h2>
-        <p>الـ Explorer متاح لك هنا في أي وقت! جرّب Server Scripts في ServerScriptService و LocalScripts في StarterPlayerScripts و RemoteEvents في ReplicatedStorage، وشغّل الإيفنتات حياً وشاهد تحديث الخصائص.</p>
+        <p>محاكي Roblox Studio متكامل: شجرة Explorer بـ 13 خدمة وتداخل لا نهائي، نافذة Properties تفاعلية، محرك Luau يدعم Vector3 و CFrame و Metatables و Coroutines و TweenService و Raycast، ومعاينة حية للعالم والواجهات (Stage + GUI).</p>
       </div>
       <div id="sandbox-mount"></div>
     </section>
@@ -127,7 +129,7 @@
         </div>
         <hr class="divider" />
         <div class="sync-block">
-          <h4>🔒 حالة الأمان في هذا الإصدار (v4.3)</h4>
+          <h4>🔒 حالة الأمان في هذا الإصدار (v5.0)</h4>
           <p class="muted">• لا توجد اتصالات شبكية خارجية (CSP: <code>connect-src 'none'</code>).<br>• محرك Luau معزول ضد Prototype Pollution وحلقات التجميد.<br>• إضافة الدروس تتم عبر تحديث ملف <code>index.html</code> على GitHub لضمان الأمان والثبات على كل أجهزتك.</p>
         </div>
       </div>
@@ -143,11 +145,19 @@
   <!-- Luau & Roblox Studio Mock Engine -->
   <script src="js/engine/lexer.js"></script>
   <script src="js/engine/parser.js"></script>
-  <script src="js/engine/roblox-api.js"></script>
+  <script src="js/engine/types.js"></script>
+  <script src="js/engine/instances.js"></script>
+  <script src="js/engine/services.js"></script>
+  <script src="js/engine/stdlib.js"></script>
+  <script src="js/engine/evaluator.js"></script>
   <script src="js/engine/runtime.js"></script>
 
   <!-- UI Components -->
   <script src="js/ui/editor.js"></script>
+  <script src="js/ui/explorer-catalog.js"></script>
+  <script src="js/ui/explorer-tree.js"></script>
+  <script src="js/ui/properties-panel.js"></script>
+  <script src="js/ui/viewport-preview.js"></script>
   <script src="js/ui/explorer.js"></script>
   <script src="js/ui/quiz.js"></script>
   <script src="js/ui/roadblock.js"></script>

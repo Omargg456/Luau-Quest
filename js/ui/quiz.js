@@ -6,7 +6,7 @@ window.LuauQuest.Quiz = (function () {
   const { escapeHtml, formatInline, formatRichText } = window.LuauQuest.Security;
 
   function highlightLuau(code) {
-    const tokenRe = /(--[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(true|false|nil)\b|\b(local|function|end|if|then|else|elseif|return|for|in|while|do|and|or|not)\b|\b(print|warn|require|pairs|ipairs|tostring|tonumber|type|typeof)\b|(-?\d+(?:_\d+)*(?:\.\d+)?)/g;
+    const tokenRe = /(--[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(true|false|nil)\b|\b(local|function|end|if|then|else|elseif|return|for|in|while|do|repeat|until|break|continue|and|or|not)\b|\b(print|warn|require|pairs|ipairs|tostring|tonumber|type|typeof)\b|(-?\d+(?:_\d+)*(?:\.\d+)?)/g;
     let out = '', last = 0, m;
     while ((m = tokenRe.exec(code)) !== null) {
       if (m.index > last) out += escapeHtml(code.slice(last, m.index));

@@ -1,21 +1,19 @@
-# Luau Quest v4.3 — منصة تعلّم ومحاكي روبلوكس التفاعلي
+# Luau Quest v5.0 — منصة تعلّم ومحاكي روبلوكس التفاعلي الشامل
 
-## ما الجديد في الإصدار v4.3
-- **إكتمال أول 4 دروس من سلسلة BrawlDev:**
-  - الدرس #1: `Roblox Studio Basics` (`js/data/lesson01.js`)
-  - الدرس #2: `Printing` (`js/data/lesson02.js`)
-  - الدرس #3: `Data Types` — مراجَع ومحدّث بالكامل (`js/data/lesson03.js`)
-  - الدرس #4: `Variables` (`js/data/lesson04.js`)
-- **تبديل عرض الخريطة:** زر تبديل فوري بين **🗺️ عرض الخريطة** و **📋 المسار العمودي** مع حفظ اختيارك تلقائياً.
-- **تنسيق بصري واضح وآمن (`Security.formatRichText`):** ألوان مخصصة للمصطلحات البرمجية، خط عريض، قوائم نقطية، وعزل كامل لاتجاه العربي/الإنجليزي (`unicode-bidi: isolate`).
+## أبرز ترقيات الإصدار الرئيسي v5.0
+- **شجرة `Explorer` متكاملة (13 خدمة + تداخل لا نهائي):** طيّ وفتح، بحث فوري، قائمة إضافة ذكية `+` حسب السياق، إعادة تسمية متسلسلة، تكرار، وحذف.
+- **نافذة `Properties` تفاعلية ومصنّفة:** تعديل مباشر (`Checkbox`, منزلقات، منتقي ألوان `Color3` و `BrickColor`, `Material`, `Vector3`, `Script.Enabled`).
+- **محرك `Luau` متكامل:** `repeat..until`, `continue`, التعيين المتعدد، `Metatables`، `Coroutines`، `Vector3`, `CFrame`, `UDim2`, `Color3`, `Random`, `Enum`, وتوسيع كامل لمكتبات `string`, `table`, `math`.
+- **خدمات روبلوكس v2:** `Character / Humanoid`، `TweenService`، `UserInputService`، `ContextActionService`، `RunService`، `Workspace:Raycast()`، `Lighting`، `SoundService`، `BadgeService`، `TeleportService`، `Debris`، و `HttpService` المحلي.
+- **المعاينة الحية (`Live Viewport & GUI Preview`):** معاينة العالم (`Stage` + إضاءة ديناميكية + HUD اللاعب) ومعاينة الواجهات التفاعلية (`ScreenGui`, `Frame`, `TextButton`, `TextBox`, `UICorner`, `UIListLayout`, `RichText`).
+- **الخريطة بـ 3 مسارات:** 🟢 المبتدئين (`Beginner`) / 🎨 الواجهات (`GUI`) / 🔴 المتقدمين (`Advanced`) مع التبديل بين **عرض الخريطة** و**المسار العمودي**.
 
-## طريقة التحديث على GitHub Codespaces (10 ثوانٍ)
-- **لو عندك v4.1 مرفوع مسبقاً:** ارفع `patch-v4.3.zip` وشغّل:
-  ```bash
-  unzip -o patch-v4.3.zip
-  rm patch-v4.3.zip
-  git add .
-  git commit -m "Update to Luau Quest v4.3 (Lessons 1-4 + Visual Upgrade)"
-  git push
-  ```
-- **أو للرفع من الصفر:** استخدم `luau-quest-v4.3-full.zip` بنفس الأوامر.
+## طريقة التحديث على GitHub Codespaces
+لأن `v5.0` إصدار رئيسي قسّم `roblox-api.js` إلى `instances.js` و `services.js`، نفّذ الأوامر التالية في Terminal:
+```bash
+unzip -o luau-quest-v5.0-full.zip
+rm -f luau-quest-v5.0-full.zip js/engine/roblox-api.js
+git add .
+git commit -m "Release Luau Quest v5.0 (Full Studio Lab & 3-Track Platform)"
+git push
+```

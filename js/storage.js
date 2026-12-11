@@ -14,7 +14,8 @@ window.LuauQuest.Storage = (function () {
     unlockedTools: [],
     roadblockMedals: {},
     savedDrafts: {},
-    roadmapView: 'map' // 'map' (visual grid/board) | 'timeline' (vertical list)
+    roadmapView: 'map',
+    activeTrack: 'beginner'
   });
 
   function sanitizeStringArray(arr, maxLen = 200) {
@@ -39,11 +40,11 @@ window.LuauQuest.Storage = (function () {
       if (!isSafeKey(k) || k.length > 80 || count >= 60) continue;
       if (typeof v === 'string' && v.length <= 25000) {
         out[k] = v; count++;
-      } else if (Array.isArray(v) && v.length <= 25) {
+      } else if (Array.isArray(v) && v.length <= 80) {
         out[k] = v
           .filter(n => n && typeof n === 'object' && typeof n.name === 'string' && typeof n.className === 'string' && typeof n.parentPath === 'string')
           .map(n => ({
-            parentPath: String(n.parentPath).slice(0, 80),
+            parentPath: String(n.parentPath).slice(0, 240),
             className: String(n.className).slice(0, 40),
             name: String(n.name).slice(0, 40),
             source: typeof n.source === 'string' ? n.source.slice(0, 20000) : undefined,
@@ -59,6 +60,7 @@ window.LuauQuest.Storage = (function () {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return defaultState();
     const xp = (typeof raw.xp === 'number' && Number.isFinite(raw.xp) && raw.xp >= 0 && raw.xp <= 1000000) ? Math.floor(raw.xp) : 0;
     const roadmapView = raw.roadmapView === 'timeline' ? 'timeline' : 'map';
+    const activeTrack = ['beginner', 'gui', 'advanced'].includes(raw.activeTrack) ? raw.activeTrack : 'beginner';
     return {
       xp,
       completedLessons: sanitizeStringArray(raw.completedLessons),
@@ -66,7 +68,8 @@ window.LuauQuest.Storage = (function () {
       unlockedTools: sanitizeStringArray(raw.unlockedTools),
       roadblockMedals: sanitizeRecordOfArrays(raw.roadblockMedals),
       savedDrafts: sanitizeDrafts(raw.savedDrafts),
-      roadmapView
+      roadmapView,
+      activeTrack
     };
   }
 
@@ -87,6 +90,13 @@ window.LuauQuest.Storage = (function () {
     state.roadmapView = mode === 'timeline' ? 'timeline' : 'map';
     save(state);
     return state.roadmapView;
+  }
+
+  function setActiveTrack(track) {
+    const state = load();
+    state.activeTrack = ['beginner', 'gui', 'advanced'].includes(track) ? track : 'beginner';
+    save(state);
+    return state.activeTrack;
   }
 
   function markQuestionSolved(lessonId, qId, xpReward = 20) {
@@ -148,7 +158,7 @@ window.LuauQuest.Storage = (function () {
   }
 
   return {
-    load, save, setRoadmapView, markQuestionSolved, completeLesson,
+    load, save, setRoadmapView, setActiveTrack, markQuestionSolved, completeLesson,
     awardMedal, saveDraft, clearDraft, getDraft, exportJSON, importJSON, reset
   };
 })();

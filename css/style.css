@@ -346,3 +346,25 @@ body {
 }
 @media (max-width: 760px) { .hero-card { grid-template-columns: 1fr; } .topbar { padding: 12px 14px; } }
 @media print { .topbar, .lesson-header, .sub-tabs, #subtab-quiz, .copy-btn { display: none !important; } body { background: #fff; color: #111; } .lesson-section, .lesson-banner { border: 1px solid #ccc; background: #fff; color: #111; } }
+
+/* 3-TRACK ROADMAP SWITCHER (v5.0) */
+.track-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.track-tab {
+  flex: 1 1 200px; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 12px; padding: 11px 14px; font-family: inherit; font-weight: 800; font-size: 0.9rem;
+  cursor: pointer; transition: 0.2s;
+}
+.track-tab:hover { background: var(--surface-2); color: var(--text); transform: translateY(-1px); }
+.track-tab.active { color: #fff; background: var(--surface-2); box-shadow: 0 6px 20px rgba(0,0,0,0.28); }
+.track-tab.track-beginner.active { border-color: var(--success); }
+.track-tab.track-gui.active { border-color: var(--info); }
+.track-tab.track-advanced.active { border-color: var(--danger); }
+.track-tab-title { flex: 1; text-align: right; }
+
+.track-desc-bar { margin-bottom: 18px; }
+.track-desc-inner {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  background: rgba(19, 27, 46, 0.78); border: 1px solid var(--border);
+  border-radius: 12px; padding: 11px 15px; font-size: 0.9rem; color: #cbd5e1;
+}

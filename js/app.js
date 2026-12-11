@@ -1,6 +1,6 @@
 'use strict';
 
-/* ==================== 12. APP BOOTSTRAP (v4.2) ==================== */
+/* ==================== 12. APP BOOTSTRAP (v5.0) ==================== */
 (function () {
   const { Storage, Quiz, RoadblockArena, Sandbox, Security } = window.LuauQuest;
   const { escapeHtml, formatInline, formatRichText, safeUrl, safeCopyText } = Security;
@@ -31,16 +31,45 @@
     document.getElementById('stat-medals').textContent = totalMedals;
     document.getElementById('stat-progress').textContent = pct + '%';
     document.getElementById('toolbox-count').textContent = state.unlockedTools.length;
-    document.getElementById('hero-progress-text').textContent = `${doneLessons}/${availableIds.length} دروس • ${brokenRbs}/${rbKeys.length} بوابات`;
+    document.getElementById('hero-progress-text').textContent = `${doneLessons}/${availableIds.length} دروس متاحة • ${brokenRbs}/${rbKeys.length} بوابات`;
     document.getElementById('hero-progress-fill').style.width = pct + '%';
+  }
+
+  function renderTrackTabs(activeTrack) {
+    const bar = document.getElementById('track-tabs');
+    const descEl = document.getElementById('track-desc-bar');
+    if (!bar) return;
+    const tracks = window.LuauQuest.Tracks || [];
+    const lessonsMap = window.LuauQuest.Lessons;
+    const roadmap = window.LuauQuest.Roadmap || [];
+    bar.innerHTML = '';
+
+    tracks.forEach(tr => {
+      const nodesInTrack = roadmap.filter(n => (n.track || 'beginner') === tr.id);
+      const readyCount = nodesInTrack.filter(n => n.type === 'roadblock' || Boolean(lessonsMap[n.id])).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `track-tab track-${tr.id} ${activeTrack === tr.id ? 'active' : ''}`;
+      btn.innerHTML = `<span>${escapeHtml(tr.badge)}</span><span class="track-tab-title">${escapeHtml(tr.title.split('(')[0].trim())}</span><span class="pill-count">${readyCount}/${nodesInTrack.length}</span>`;
+      btn.onclick = () => { Storage.setActiveTrack(tr.id); renderRoadmap(); };
+      bar.appendChild(btn);
+    });
+
+    const cur = tracks.find(t => t.id === activeTrack) || tracks[0];
+    if (cur && descEl) {
+      descEl.innerHTML = `<div class="track-desc-inner"><span class="badge badge-accent">${escapeHtml(cur.badge)}</span><span>${formatInline(cur.desc)}</span></div>`;
+    }
   }
 
   function renderRoadmap() {
     updateHeaderStats();
     const state = Storage.load();
     const viewMode = state.roadmapView || 'map';
+    const activeTrack = state.activeTrack || 'beginner';
     const lessonsMap = window.LuauQuest.Lessons;
     const list = document.getElementById('roadmap-list');
+
+    renderTrackTabs(activeTrack);
 
     document.querySelectorAll('.view-toggle-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.mode === viewMode);
@@ -49,7 +78,9 @@
     list.className = viewMode === 'map' ? 'roadmap-board' : 'roadmap-path';
     list.innerHTML = '';
 
-    window.LuauQuest.Roadmap.forEach(node => {
+    const filteredNodes = window.LuauQuest.Roadmap.filter(n => (n.track || 'beginner') === activeTrack);
+
+    filteredNodes.forEach(node => {
       const card = document.createElement('div');
 
       if (node.type === 'roadblock') {
@@ -94,7 +125,7 @@
               <div class="node-desc" style="margin-top:4px">${formatInline(node.subtitle)}</div>
             </div>
             <div class="map-card-footer">
-              <span class="muted" style="font-size:0.8rem">${hasContent ? (isDone ? 'تم فتح الأدوات في الصندوق' : 'شرح + كويز تفاعلي') : 'مغلق حالياً'}</span>
+              <span class="muted" style="font-size:0.8rem">${hasContent ? (isDone ? 'تم فتح الأدوات في الصندوق' : 'شرح + كويز تفاعلي') : 'مجهّز في الخريطة'}</span>
               ${hasContent ? `<button class="btn btn-sm ${isDone ? 'btn-outline' : 'btn-primary'}">${isDone ? 'مراجعة' : 'ابدأ الدرس ←'}</button>` : '<span class="muted">🔒</span>'}
             </div>
           `;
