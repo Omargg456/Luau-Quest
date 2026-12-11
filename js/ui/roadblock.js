@@ -3,7 +3,7 @@ window.LuauQuest = window.LuauQuest || {};
 
 /* ==================== 9. UI: ROADBLOCK ARENA ==================== */
 window.LuauQuest.RoadblockArena = (function () {
-  const { escapeHtml, safeCopyText } = window.LuauQuest.Security;
+  const { escapeHtml, formatInline, formatRichText, safeCopyText } = window.LuauQuest.Security;
 
   function open(rbId, onStateChange, showToast) {
     const rb = window.LuauQuest.Roadblocks[rbId]; if (!rb) return;
@@ -14,7 +14,7 @@ window.LuauQuest.RoadblockArena = (function () {
       const earned = Storage.load().roadblockMedals[rbId] || [];
       document.getElementById('rb-banner').innerHTML = `
         <div class="node-meta"><span class="badge badge-tech">🚧 Roadblock Arena</span><span class="badge ${earned.length ? 'badge-game' : 'badge-muted'}">${earned.length ? '🔓 البوابة مكسورة!' : '🔒 حل البرونزي لكسر البوابة'}</span></div>
-        <h2>${escapeHtml(rb.title)}</h2><p>${escapeHtml(rb.subtitle)}</p>
+        <h2>${escapeHtml(rb.title)}</h2><div>${formatRichText(rb.subtitle)}</div>
       `;
       document.getElementById('rb-medal-strip').innerHTML = rb.projects.map(p => `<span class="badge ${earned.includes(p.tier) ? 'badge-game' : 'badge-muted'}">${escapeHtml(p.badge)} ${earned.includes(p.tier) ? '✓' : ''}</span>`).join('');
     }
@@ -30,7 +30,7 @@ window.LuauQuest.RoadblockArena = (function () {
     }
     function renderEval(evalRes, resultsBox, fb, proj, brief) {
       const passedCount = evalRes.tests.filter(t => t.pass).length;
-      resultsBox.innerHTML = evalRes.tests.map(t => `<div class="test-row ${t.pass ? 'pass' : 'fail'}"><div><strong>${t.pass ? '✅' : '❌'} ${escapeHtml(t.name)}</strong></div><div class="test-detail">${escapeHtml(t.detail)}</div></div>`).join('') +
+      resultsBox.innerHTML = evalRes.tests.map(t => `<div class="test-row ${t.pass ? 'pass' : 'fail'}"><div><strong>${t.pass ? '✅' : '❌'} ${formatInline(t.name)}</strong></div><div class="test-detail">${escapeHtml(t.detail)}</div></div>`).join('') +
         `<div class="rubric-bar"><div style="font-weight:800;font-size:0.86rem">تقييم جودة الكود (Smart Rubric):</div><div class="rubric-chips">${evalRes.rubric.map(r => `<span class="badge ${r.ok ? 'badge-game' : 'badge-muted'}">${r.ok ? '✓' : '○'} ${escapeHtml(r.label)}</span>`).join('')}</div></div>`;
       if (evalRes.passed) {
         fb.className = 'feedback-msg ok'; fb.textContent = `🎉 كفو! نجحت في كل الاختبارات السلوكية (${passedCount}/${evalRes.tests.length}) بطريقتك الخاصة!`;
@@ -48,11 +48,11 @@ window.LuauQuest.RoadblockArena = (function () {
       const brief = document.createElement('div'); brief.className = 'rb-panel';
       brief.innerHTML = `
         <div class="quiz-head"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge badge-tech">${escapeHtml(proj.badge)} • +${Number(proj.xp)} XP</span>${isStudio ? '<span class="badge badge-video">🌳 Multi-Script Studio Mode</span>' : ''}</div><span class="badge ${alreadyPassed ? 'badge-game' : 'badge-muted'}">${alreadyPassed ? '✓ مكتمل' : 'بانتظار الحل'}</span></div>
-        <h3 style="margin-bottom:8px;color:#c7d2fe">${escapeHtml(proj.title)}</h3><p class="muted">${escapeHtml(proj.story)}</p>
-        <h4 style="margin-top:14px;font-size:0.94rem">المطلوب تحقيقه (الفحص سلوكي بالكامل):</h4>
-        <ul class="req-list">${proj.requirements.map(r => `<li>• ${escapeHtml(r)}</li>`).join('')}</ul>
+        <h3 style="margin-bottom:8px;color:#e0e7ff">${escapeHtml(proj.title)}</h3><div class="muted">${formatRichText(proj.story)}</div>
+        <h4 style="margin-top:14px;font-size:0.95rem">المطلوب تحقيقه (الفحص سلوكي بالكامل):</h4>
+        <ul class="req-list">${proj.requirements.map(r => `<li>• ${formatInline(r)}</li>`).join('')}</ul>
         <div class="btn-row"><button id="rb-hint-btn" class="btn btn-outline btn-sm">💡 تلميح</button><button id="rb-ref-btn" class="btn btn-outline btn-sm">${alreadyPassed ? '👁️ شاهد الحل المرجعي' : '🔒 الحل المرجعي (يفتح بعد النجاح)'}</button></div>
-        <div id="rb-hint-box" class="callout tech hidden" style="margin-top:12px"><p>${escapeHtml(proj.hint)}</p></div>
+        <div id="rb-hint-box" class="callout tech hidden" style="margin-top:12px">${formatRichText(proj.hint)}</div>
         <div id="rb-ref-box" class="ref-box hidden"><div style="font-weight:800;margin-bottom:6px">📌 الحل المرجعي:</div><pre class="code-block">${Quiz.highlightLuau(proj.referenceSolution)}</pre></div>
       `;
       const ideCol = document.createElement('div'); ideCol.className = 'rb-panel';

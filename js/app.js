@@ -1,15 +1,16 @@
 'use strict';
 
-/* ==================== 12. APP BOOTSTRAP ==================== */
+/* ==================== 12. APP BOOTSTRAP (v4.2) ==================== */
 (function () {
   const { Storage, Quiz, RoadblockArena, Sandbox, Security } = window.LuauQuest;
-  const { escapeHtml, safeUrl, safeCopyText } = Security;
+  const { escapeHtml, formatInline, formatRichText, safeUrl, safeCopyText } = Security;
   let activeCategory = 'الكل';
 
   function showToast(msg) {
     const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden');
     clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.add('hidden'), 2800);
   }
+
   function switchView(name) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
@@ -19,6 +20,7 @@
     if (name === 'sandbox') Sandbox.init(showToast);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
   function updateHeaderStats() {
     const state = Storage.load(), availableIds = Object.keys(window.LuauQuest.Lessons);
     const doneLessons = availableIds.filter(id => state.completedLessons.includes(id)).length;
@@ -32,42 +34,134 @@
     document.getElementById('hero-progress-text').textContent = `${doneLessons}/${availableIds.length} دروس • ${brokenRbs}/${rbKeys.length} بوابات`;
     document.getElementById('hero-progress-fill').style.width = pct + '%';
   }
+
   function renderRoadmap() {
     updateHeaderStats();
-    const state = Storage.load(), lessonsMap = window.LuauQuest.Lessons, list = document.getElementById('roadmap-list'); list.innerHTML = '';
+    const state = Storage.load();
+    const viewMode = state.roadmapView || 'map';
+    const lessonsMap = window.LuauQuest.Lessons;
+    const list = document.getElementById('roadmap-list');
+
+    document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === viewMode);
+    });
+
+    list.className = viewMode === 'map' ? 'roadmap-board' : 'roadmap-path';
+    list.innerHTML = '';
+
     window.LuauQuest.Roadmap.forEach(node => {
       const card = document.createElement('div');
+
       if (node.type === 'roadblock') {
         const medals = state.roadblockMedals[node.id] || [], broken = medals.length > 0;
         const icons = ['bronze','silver','gold'].map((t, i) => medals.includes(t) ? ['🥉','🥈','🥇'][i] : '⚪').join(' ');
         const rbData = window.LuauQuest.Roadblocks[node.id], hasStudio = rbData && rbData.projects.some(p => p.mode === 'studio');
-        card.className = `node-card roadblock ${broken ? 'broken' : ''}`;
-        card.innerHTML = `<div><div class="node-meta"><span class="badge badge-tech">🚧 Roadblock</span>${hasStudio ? '<span class="badge badge-video">🌳 Multi-Script Studio</span>' : ''}<span class="badge ${broken ? 'badge-game' : 'badge-muted'}">${broken ? '🔓 مكسورة' : '3 مشاريع'} • ${icons}</span></div><div class="node-title">${escapeHtml(node.title)}</div><div class="node-desc">${escapeHtml(node.subtitle)}</div></div><button class="btn ${broken ? 'btn-outline' : 'btn-primary'}">${broken ? 'ادخل الساحة' : 'ابدأ التحدي ⚔️'}</button>`;
+
+        card.className = viewMode === 'map'
+          ? `map-card roadblock-banner ${broken ? 'broken' : ''}`
+          : `node-card roadblock ${broken ? 'broken' : ''}`;
+
+        card.innerHTML = `
+          <div>
+            <div class="node-meta">
+              <span class="badge badge-tech">🚧 Roadblock</span>
+              ${hasStudio ? '<span class="badge badge-video">🌳 Multi-Script Studio</span>' : ''}
+              <span class="badge ${broken ? 'badge-game' : 'badge-muted'}">${broken ? '🔓 مكسورة' : '3 مشاريع'} • ${icons}</span>
+            </div>
+            <div class="node-title">${escapeHtml(node.title)}</div>
+            <div class="node-desc">${formatInline(node.subtitle)}</div>
+          </div>
+          <button class="btn ${broken ? 'btn-outline' : 'btn-primary'}">${broken ? 'ادخل الساحة' : 'ابدأ التحدي ⚔️'}</button>
+        `;
         card.onclick = () => { RoadblockArena.open(node.id, updateHeaderStats, showToast); switchView('roadblock'); };
       } else {
         const hasContent = Boolean(lessonsMap[node.id]), isDone = state.completedLessons.includes(node.id);
         const solvedCount = (state.solvedQuestions[node.id] || []).length, totalQ = hasContent ? lessonsMap[node.id].quiz.length : 0;
-        card.className = `node-card ${isDone ? 'completed' : hasContent ? 'available' : 'locked'}`;
-        card.innerHTML = `<div><div class="node-meta"><span class="badge badge-accent">الدرس #${Number(node.number)}</span>${isDone ? '<span class="badge badge-game">✓ مكتمل</span>' : hasContent ? `<span class="badge badge-video">متاح الآن • الكويز ${solvedCount}/${totalQ}</span>` : '<span class="badge badge-muted">قريباً</span>'}</div><div class="node-title">${escapeHtml(node.title)}</div><div class="node-desc">${escapeHtml(node.subtitle)}</div></div><div>${hasContent ? `<button class="btn ${isDone ? 'btn-outline' : 'btn-primary'}">${isDone ? 'مراجعة' : 'ابدأ الدرس ←'}</button>` : '<span class="muted">🔒</span>'}</div>`;
+        const numStr = String(Number(node.number)).padStart(2, '0');
+
+        if (viewMode === 'map') {
+          card.className = `map-card ${isDone ? 'completed' : hasContent ? 'available' : 'locked'}`;
+          card.innerHTML = `
+            <div>
+              <div class="map-card-top">
+                <div class="stage-num-box">${isDone ? '✓' : numStr}</div>
+                <div class="node-meta">
+                  <span class="badge badge-accent">الدرس #${Number(node.number)}</span>
+                  ${isDone ? '<span class="badge badge-game">✓ مكتمل</span>' : hasContent ? `<span class="badge badge-video">الكويز ${solvedCount}/${totalQ}</span>` : '<span class="badge badge-muted">قريباً</span>'}
+                </div>
+              </div>
+              <div class="node-title" style="margin-top:10px">${escapeHtml(node.title)}</div>
+              <div class="node-desc" style="margin-top:4px">${formatInline(node.subtitle)}</div>
+            </div>
+            <div class="map-card-footer">
+              <span class="muted" style="font-size:0.8rem">${hasContent ? (isDone ? 'تم فتح الأدوات في الصندوق' : 'شرح + كويز تفاعلي') : 'مغلق حالياً'}</span>
+              ${hasContent ? `<button class="btn btn-sm ${isDone ? 'btn-outline' : 'btn-primary'}">${isDone ? 'مراجعة' : 'ابدأ الدرس ←'}</button>` : '<span class="muted">🔒</span>'}
+            </div>
+          `;
+        } else {
+          card.className = `node-card ${isDone ? 'completed' : hasContent ? 'available' : 'locked'}`;
+          card.innerHTML = `
+            <div>
+              <div class="node-meta">
+                <span class="badge badge-accent">الدرس #${Number(node.number)}</span>
+                ${isDone ? '<span class="badge badge-game">✓ مكتمل</span>' : hasContent ? `<span class="badge badge-video">متاح الآن • الكويز ${solvedCount}/${totalQ}</span>` : '<span class="badge badge-muted">قريباً</span>'}
+              </div>
+              <div class="node-title">${escapeHtml(node.title)}</div>
+              <div class="node-desc">${formatInline(node.subtitle)}</div>
+            </div>
+            <div>${hasContent ? `<button class="btn ${isDone ? 'btn-outline' : 'btn-primary'}">${isDone ? 'مراجعة' : 'ابدأ الدرس ←'}</button>` : '<span class="muted">🔒</span>'}</div>
+          `;
+        }
+
         if (hasContent) card.onclick = () => openLesson(node.id);
       }
       list.appendChild(card);
     });
   }
+
   function openLesson(lessonId) {
     const lesson = window.LuauQuest.Lessons[lessonId]; if (!lesson) return;
     document.getElementById('lesson-video-link').href = safeUrl(lesson.videoUrl);
-    document.getElementById('lesson-banner').innerHTML = `<span class="badge badge-accent">الدرس #${Number(lesson.number)} • سلسلة BrawlDev</span><h2>${escapeHtml(lesson.title)}</h2><p>${escapeHtml(lesson.summary)}</p>`;
+    document.getElementById('lesson-banner').innerHTML = `
+      <span class="badge badge-accent">الدرس #${Number(lesson.number)} • سلسلة BrawlDev</span>
+      <h2>${escapeHtml(lesson.title)}</h2>
+      <div>${formatRichText(lesson.summary)}</div>
+    `;
+
     const guideEl = document.getElementById('subtab-guide'); guideEl.innerHTML = '';
     lesson.sections.forEach(sec => {
       const block = document.createElement('article'); block.className = 'lesson-section';
-      block.innerHTML = `<div class="node-meta"><span class="badge badge-video">🎥 شرح الفيديو</span></div><h3>${escapeHtml(sec.heading)}</h3><p>${escapeHtml(sec.body)}</p>${sec.code ? `<div class="code-block"><button class="copy-btn">نسخ</button><pre>${Quiz.highlightLuau(sec.code)}</pre></div>` : ''}${sec.techTip ? `<div class="callout tech"><div class="callout-head"><span class="badge badge-tech">💡 إضافة تقنية</span></div><p>${escapeHtml(sec.techTip)}</p></div>` : ''}${sec.gameUse ? `<div class="callout game"><div class="callout-head"><span class="badge badge-game">🎮 في الألعاب</span></div><p>${escapeHtml(sec.gameUse)}</p></div>` : ''}`;
-      const cb = block.querySelector('.copy-btn'); if (cb) cb.onclick = () => safeCopyText(sec.code, () => showToast('تم نسخ الكود!'));
+      block.innerHTML = `
+        <div class="node-meta"><span class="badge badge-video">🎥 شرح الفيديو</span></div>
+        <h3>${formatInline(sec.heading)}</h3>
+        <div class="sec-body">${formatRichText(sec.body)}</div>
+        ${sec.code ? `<div class="code-block"><button class="copy-btn">نسخ</button><pre>${Quiz.highlightLuau(sec.code)}</pre></div>` : ''}
+        ${sec.techTip ? `<div class="callout tech"><div class="callout-head"><span class="badge badge-tech">💡 إضافة تقنية</span></div><div>${formatRichText(sec.techTip)}</div></div>` : ''}
+        ${sec.gameUse ? `<div class="callout game"><div class="callout-head"><span class="badge badge-game">🎮 في الألعاب</span></div><div>${formatRichText(sec.gameUse)}</div></div>` : ''}
+        ${sec.warningTip ? `<div class="callout warn-box"><div class="callout-head"><span class="badge badge-danger">⚠️ انتبه لهذا الخطأ</span></div><div>${formatRichText(sec.warningTip)}</div></div>` : ''}
+      `;
+      const cb = block.querySelector('.copy-btn');
+      if (cb) cb.onclick = () => safeCopyText(sec.code, () => showToast('تم نسخ الكود!'));
       guideEl.appendChild(block);
     });
+
     const uCard = document.createElement('article'); uCard.className = 'lesson-section';
-    uCard.innerHTML = `<h3>🧰 صندوق الأدوات الجديدة (New Unlocks)</h3><div class="toolbox-grid" style="margin-top:12px">${lesson.unlocks.map(u => `<div class="tool-card"><span class="badge badge-accent">${escapeHtml(u.category)}</span><div class="tool-name">${escapeHtml(u.name)}</div><p class="muted">${escapeHtml(u.desc)}</p><pre class="code-block">${Quiz.highlightLuau(u.example)}</pre></div>`).join('')}</div><div class="btn-row" style="margin-top:18px"><button id="go-to-quiz-btn" class="btn btn-primary">🧪 انتقل لاختبار الدرس الآن ←</button></div>`;
-    guideEl.appendChild(uCard); uCard.querySelector('#go-to-quiz-btn').onclick = () => switchSubTab('quiz');
+    uCard.innerHTML = `
+      <h3>🧰 صندوق الأدوات الجديدة (New Unlocks)</h3>
+      <div class="toolbox-grid" style="margin-top:12px">
+        ${lesson.unlocks.map(u => `
+          <div class="tool-card">
+            <span class="badge badge-accent">${escapeHtml(u.category)}</span>
+            <div class="tool-name">${escapeHtml(u.name)}</div>
+            <div class="muted">${formatRichText(u.desc)}</div>
+            <pre class="code-block">${Quiz.highlightLuau(u.example)}</pre>
+          </div>
+        `).join('')}
+      </div>
+      <div class="btn-row" style="margin-top:18px"><button id="go-to-quiz-btn" class="btn btn-primary">🧪 انتقل لاختبار الدرس الآن ←</button></div>
+    `;
+    guideEl.appendChild(uCard);
+    uCard.querySelector('#go-to-quiz-btn').onclick = () => switchSubTab('quiz');
 
     const state = Storage.load();
     document.getElementById('quiz-badge').textContent = `${(state.solvedQuestions[lesson.id] || []).length}/${lesson.quiz.length}`;
@@ -84,10 +178,12 @@
     });
     switchSubTab('guide'); switchView('lesson');
   }
+
   function switchSubTab(tab) {
     document.querySelectorAll('#view-lesson .sub-tab').forEach(b => b.classList.toggle('active', b.dataset.subtab === tab));
     document.querySelectorAll('#view-lesson .subtab-panel').forEach(p => p.classList.toggle('active', p.id === 'subtab-' + tab));
   }
+
   function renderToolbox() {
     const state = Storage.load(), allTools = [];
     Object.values(window.LuauQuest.Lessons).forEach(l => (l.unlocks || []).forEach(u => allTools.push({ ...u, lessonNum: l.number, unlocked: state.unlockedTools.includes(u.id) })));
@@ -98,12 +194,26 @@
     const grid = document.getElementById('toolbox-grid'); grid.innerHTML = filtered.length ? '' : '<p class="muted">لا توجد أدوات مطابقة للبحث حالياً.</p>';
     filtered.forEach(tool => {
       const card = document.createElement('div'); card.className = 'tool-card'; card.style.opacity = tool.unlocked ? '1' : '0.65';
-      card.innerHTML = `<div class="quiz-head"><span class="badge badge-accent">${escapeHtml(tool.category)}</span><span class="badge ${tool.unlocked ? 'badge-game' : 'badge-muted'}">${tool.unlocked ? '✓ مفتوحة' : 'أنهِ كويز الدرس #' + Number(tool.lessonNum)}</span></div><div class="tool-name">${escapeHtml(tool.name)}</div><p class="muted">${escapeHtml(tool.desc)}</p><pre class="code-block">${Quiz.highlightLuau(tool.example)}</pre>`;
+      card.innerHTML = `
+        <div class="quiz-head">
+          <span class="badge badge-accent">${escapeHtml(tool.category)}</span>
+          <span class="badge ${tool.unlocked ? 'badge-game' : 'badge-muted'}">${tool.unlocked ? '✓ مفتوحة' : 'أنهِ كويز الدرس #' + Number(tool.lessonNum)}</span>
+        </div>
+        <div class="tool-name">${escapeHtml(tool.name)}</div>
+        <div class="muted">${formatRichText(tool.desc)}</div>
+        <pre class="code-block">${Quiz.highlightLuau(tool.example)}</pre>
+      `;
       grid.appendChild(card);
     });
   }
 
   document.querySelectorAll('.nav-btn[data-view]').forEach(btn => { btn.onclick = () => switchView(btn.dataset.view); });
+  document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+    btn.onclick = () => {
+      Storage.setRoadmapView(btn.dataset.mode);
+      renderRoadmap();
+    };
+  });
   document.getElementById('back-to-roadmap').onclick = () => switchView('roadmap');
   document.getElementById('rb-back-btn').onclick = () => switchView('roadmap');
   document.getElementById('lesson-print-btn').onclick = () => window.print();

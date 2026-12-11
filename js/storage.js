@@ -5,7 +5,7 @@ window.LuauQuest = window.LuauQuest || {};
 window.LuauQuest.Storage = (function () {
   const { isSafeKey } = window.LuauQuest.Security;
   const KEY = 'luau_quest_state_v4';
-  const MAX_IMPORT_BYTES = 512 * 1024; // 500 KB max backup file
+  const MAX_IMPORT_BYTES = 512 * 1024;
 
   const defaultState = () => ({
     xp: 0,
@@ -13,7 +13,8 @@ window.LuauQuest.Storage = (function () {
     solvedQuestions: {},
     unlockedTools: [],
     roadblockMedals: {},
-    savedDrafts: {}
+    savedDrafts: {},
+    roadmapView: 'map' // 'map' (visual grid/board) | 'timeline' (vertical list)
   });
 
   function sanitizeStringArray(arr, maxLen = 200) {
@@ -57,13 +58,15 @@ window.LuauQuest.Storage = (function () {
   function sanitizeState(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return defaultState();
     const xp = (typeof raw.xp === 'number' && Number.isFinite(raw.xp) && raw.xp >= 0 && raw.xp <= 1000000) ? Math.floor(raw.xp) : 0;
+    const roadmapView = raw.roadmapView === 'timeline' ? 'timeline' : 'map';
     return {
       xp,
       completedLessons: sanitizeStringArray(raw.completedLessons),
       solvedQuestions: sanitizeRecordOfArrays(raw.solvedQuestions),
       unlockedTools: sanitizeStringArray(raw.unlockedTools),
       roadblockMedals: sanitizeRecordOfArrays(raw.roadblockMedals),
-      savedDrafts: sanitizeDrafts(raw.savedDrafts)
+      savedDrafts: sanitizeDrafts(raw.savedDrafts),
+      roadmapView
     };
   }
 
@@ -77,6 +80,13 @@ window.LuauQuest.Storage = (function () {
 
   function save(state) {
     try { localStorage.setItem(KEY, JSON.stringify(sanitizeState(state))); } catch {}
+  }
+
+  function setRoadmapView(mode) {
+    const state = load();
+    state.roadmapView = mode === 'timeline' ? 'timeline' : 'map';
+    save(state);
+    return state.roadmapView;
   }
 
   function markQuestionSolved(lessonId, qId, xpReward = 20) {
@@ -137,5 +147,8 @@ window.LuauQuest.Storage = (function () {
     return defaultState();
   }
 
-  return { load, save, markQuestionSolved, completeLesson, awardMedal, saveDraft, clearDraft, getDraft, exportJSON, importJSON, reset };
+  return {
+    load, save, setRoadmapView, markQuestionSolved, completeLesson,
+    awardMedal, saveDraft, clearDraft, getDraft, exportJSON, importJSON, reset
+  };
 })();

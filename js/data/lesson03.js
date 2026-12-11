@@ -3,27 +3,195 @@ window.LuauQuest = window.LuauQuest || {};
 window.LuauQuest.Lessons = window.LuauQuest.Lessons || {};
 
 window.LuauQuest.Lessons['lesson-03'] = {
-  id: 'lesson-03', number: 3, title: 'Data Types — أنواع البيانات الأساسية',
+  id: 'lesson-03',
+  number: 3,
+  title: 'Data Types — أنواع البيانات الأساسية',
   videoUrl: 'https://www.youtube.com/watch?v=guBUdlA1s6A',
-  summary: 'في هذا الدرس ننتقل من مجرد الطباعة العشوائية إلى فهم "طبيعة" المعلومات التي يتعامل معها محرك روبلوكس: القيم المنطقية (Boolean)، الأرقام (Number)، والنصوص (String).',
+  summary: 'في هذا الدرس ننتقل من الطباعة العادية إلى فهم **أنواع البيانات** التي يفهمها محرك روبلوكس: القيم المنطقية `Boolean`، الأرقام `Number`، والنصوص `String` — وكيف ترتبط مباشرة بخصائص الألعاب.',
   sections: [
-    { heading: '1. لماذا نحتاج أنواع البيانات؟ (من نافذة Properties إلى الكود)', body: 'في روبلوكس ستوديو، لما تحدد أي Part وتفتح نافذة Properties، تلاحظ أن كل خاصية تقبل نوعاً مختلفاً من القيم: BrickColor تأخذ لوناً، CastShadow مربع اختيار (تشغيل/إيقاف)، و Transparency رقماً بين 0 و 1. لو كانت كل الخصائص من نوع واحد، ما كنا قدرنا نبني لعبة حقيقية.', code: `-- CastShadow   -> Boolean (true / false)\n-- Transparency -> Number  (0 إلى 1)\n-- Name         -> String  ("MyPart")`, techTip: 'نوع البيانات يحدد للكمبيوتر كيف يخزّن القيمة وما العمليات المسموح بها عليها. تستطيع جمع رقمين (10 + 5)، لكن لا تستطيع جمع كلمة "Sword" مع قيمة منطقية true.', gameUse: 'بيانات اللاعب هي خليط من هذه الأنواع: الاسم (String)، الصحة والذهب والسرعة (Number)، وهل اللاعب حي أو يمتلك VIP (Boolean).' },
-    { heading: '2. القيم المنطقية — Boolean', body: 'نوع بيانات لا يقبل إلا قيمتين فقط: true (صح / مفعّل) أو false (خطأ / مطفأ). يُكتب بأحرف صغيرة دائماً وبدون علامات تنصيص.', code: `print(true)\nprint(false)`, techTip: 'لغة Luau حساسة لحالة الأحرف (Case-Sensitive): كتابة True أو FALSE خطأ. ووضع true داخل تنصيص "true" يحوّلها إلى String!', gameUse: 'عمود المنطق في الألعاب: isAlive، canAttack (أثناء الـ Cooldown)، isDoorOpen، و hasDoubleJump.' },
-    { heading: '3. الأرقام — Number', body: 'تُستخدم لأي قيمة عددية: أرقام موجبة (100)، سالبة (-100)، وعشرية باستخدام النقطة (100.50) بدون علامات تنصيص.', code: `print(100)\nprint(-100)\nprint(100.50)`, techTip: 'لغة Luau تجمع كل الأرقام تحت نوع واحد هو number (64-bit floating-point)، وتسمح بالشرطة السفلية لتسهيل القراءة مثل 1_000_000.', gameUse: 'صحة اللاعب (100)، WalkSpeed (16)، Cooldown (0.75)، والشفافية Transparency (من 0 إلى 1).' },
-    { heading: '4. النصوص — String', body: 'سلسلة حروف أو كلمات أو جمل محصورة بين علامتي تنصيص مزدوجة "..." أو مفردة \'...\' وكلاهما يُنشئ نفس نوع البيانات.', code: `print("This is a string.")\nprint('This is also a string.')`, techTip: 'وجود نوعين من التنصيص يسهّل كتابة الجمل التي تحتوي اقتباساً بداخلها مثل "Ahmad\'s Sword". وتذكّر: "100" نص بينما 100 رقم.', gameUse: 'أسماء اللاعبين، حوارات الـ NPCs، نصوص الواجهة UI، ومعرّفات العناصر مثل "MythicKatana".' }
+    {
+      heading: '1. لماذا نحتاج أنواع البيانات؟ (من نافذة `Properties` إلى الكود)',
+      body: `عندما تحدد أي قطعة \`Part\` داخل \`Explorer\` وتفتح نافذة \`Properties\`, ستلاحظ أن لكل خاصية **اسماً** على اليسار و**قيمة** على اليمين.
+- خاصية \`BrickColor\` تقبل **لوناً** فقط.
+- خاصية \`CastShadow\` عبارة عن **مربع اختيار** (مفعّل أو مطفأ) وهذا يمثل \`Boolean\`.
+- خاصية \`Transparency\` تقبل **رقماً** بين \`0\` (ظاهر كلياً) و \`1\` (مخفي كلياً) وهذا يمثل \`Number\`.
+
+لو كانت كل الخصائص تقبل نوعاً واحداً فقط من القيم، ==لما استطعنا بناء أي لعبة حقيقية==. نفس الفكرة تنطبق تماماً داخل السكريبتات التي نكتبها.`,
+      code: `-- كل خاصية في Roblox Studio تعتمد على نوع بيانات محدد:
+-- CastShadow   --> Boolean  (true أو false)
+-- Transparency --> Number   (من 0 إلى 1)
+-- Name         --> String   ("MyPart")`,
+      techTip: `نوع البيانات يخبر محرك \`Luau\` بأمرين أساسيين:
+- كيف يخزّن هذه القيمة في الذاكرة.
+- ما العمليات المسموح بها عليها (مثلاً يمكنك جمع رقمين \`10 + 5\`, لكن لا يمكنك جمع نص \`"Sword"\` مع قيمة منطقية \`true\`).`,
+      gameUse: `بيانات أي لاعب في لعبتك هي دائماً خليط من هذه الأنواع الثلاثة:
+- **الاسم والرتبة:** \`String\`
+- **الصحة والذهب والسرعة:** \`Number\`
+- **حالة البقاء أو امتلاك VIP:** \`Boolean\``
+    },
+    {
+      heading: '2. القيم المنطقية — `Boolean`',
+      body: `نوع بيانات بسيط لكنه جوهري، ولا يقبل إلا **قيمتين فقط**:
+- \`true\` وتعني **صح / مفعّل / شغّال**.
+- \`false\` وتعني **خطأ / مطفأ / غير مفعّل**.
+
+مثاله المباشر في ستوديو هو مربع اختيار \`CastShadow\`. عند كتابته داخل \`print()\` نكتبه **بأحرف صغيرة** و**بدون علامات تنصيص**، وستلاحظ أن محرر روبلوكس يلوّنه باللون الأصفر الغامق تلقائياً.`,
+      code: `-- القيم المنطقية تُكتب بأحرف صغيرة وبدون تنصيص
+print(true)
+print(false)`,
+      warningTip: `احذر من خطأين شائعين جداً للمبتدئين:
+- لغة \`Luau\` ==حساسة لحالة الأحرف==: كتابة \`True\` أو \`FALSE\` بحروف كبيرة خطأ ولن تُعتبر \`Boolean\`.
+- وضع الكلمة داخل تنصيص مثل \`"true"\` يحوّلها إلى نص \`String\` ويفقدها معناها المنطقي تماماً.`,
+      gameUse: `الـ \`Boolean\` هو عمود التحكم واتخاذ القرار في الألعاب:
+- \`isAlive\` لمعرفة هل اللاعب حي أم لا.
+- \`canAttack\` لمنع اللاعب من الهجوم أثناء فترة الانتظار (Cooldown).
+- \`isDoorOpen\` لمعرفة هل الباب مفتوح أم مغلق.`
+    },
+    {
+      heading: '3. الأرقام — `Number`',
+      body: `تُستخدم لتمثيل **أي قيمة عددية** في لعبتك، وتُكتب داخل \`print()\` مباشرة **بدون علامات تنصيص**.
+في الفيديو تعلّمنا ثلاث صور رئيسية للأرقام:
+- **أرقام صحيحة موجبة** مثل \`100\`.
+- **أرقام سالبة** بوضع إشارة الطرح قبل الرقم مثل \`-100\`.
+- **أرقام عشرية** باستخدام النقطة مثل \`100.50\`.`,
+      code: `print(100)      -- رقم صحيح موجب
+print(-100)     -- رقم سالب
+print(100.50)   -- رقم عشري (يظهر في Output كـ 100.5)`,
+      techTip: `- على عكس لغات أخرى تفصل بين \`int\` و \`float\`, لغة \`Luau\` تجمع كل الأرقام تحت نوع واحد فقط هو \`number\`.
+- يمكنك استخدام الشرطة السفلية لتسهيل قراءة الأرقام الكبيرة مثل \`1_000_000\` وهي تساوي مليوناً تماماً.`,
+      gameUse: `- صحة اللاعب (\`100\`) وقيمة الضرر (\`-25\`).
+- سرعة الجري \`WalkSpeed\` (\`16\`) وزمن التهدئة (\`0.75\` ثانية).
+- شفافية القطع \`Transparency\` (أي رقم عشري بين \`0\` و \`1\`).`
+    },
+    {
+      heading: '4. النصوص — `String`',
+      body: `هو سلسلة من الحروف أو الكلمات أو الجمل محصورة بين **علامتي تنصيص** في البداية والنهاية.
+استخدمنا النصوص فعلياً في الدرس السابق بدون تسميتها، والميزة الرائعة في \`Luau\` أنه يمكنك كتابتها بطريقتين متكافئتين تماماً:
+- **علامات تنصيص مزدوجة:** \`"This is a string."\`
+- **علامات تنصيص مفردة:** \`'This is also a string.'\``,
+      code: `-- كلا السطرين يُنشئ نفس نوع البيانات (String)
+print("This is a string.")
+print('This is also a string.')`,
+      techTip: `فائدة وجود نوعين من التنصيص هي كتابة الجمل التي تحتوي على فاصلة عليا أو اقتباس بداخلها بسهولة:
+- \`"Ahmad's Sword"\` (مزدوج بالخارج ومفرد بالداخل).
+- \`'He said "Run!"'\` (مفرد بالخارج ومزدوج بالداخل).`,
+      warningTip: `- **قاعدة التطابق:** علامة التنصيص التي تبدأ بها النص ==يجب أن تكون نفسها== التي تنهيه بها.
+- **فرق مهم:** القيمة \`"100"\` داخل تنصيص هي **نص** \`String\`, بينما \`100\` بدون تنصيص هي **رقم** \`Number\`.`,
+      gameUse: `- أسماء اللاعبين ورسائل الحوار مع الشخصيات (NPCs).
+- نصوص الأزرار والواجهات داخل \`StarterGui\`.
+- رسائل تتبع الأخطاء (Debugging) التي تطبعها في \`Output\`.`
+    }
   ],
   unlocks: [
-    { id: 'tool-boolean', name: 'Boolean (true / false)', category: 'Data Types', desc: 'نوع بيانات منطقي له قيمتان فقط للتحكم في الحالات والتشغيل/الإيقاف.', example: 'print(true)\nprint(false)' },
-    { id: 'tool-number', name: 'Number (100, -50, 3.14)', category: 'Data Types', desc: 'نوع البيانات الرقمي للأعداد الصحيحة والسالبة والعشرية بدون تنصيص.', example: 'print(100)\nprint(-25.5)' },
-    { id: 'tool-string', name: 'String ("..." / \'...\')', category: 'Data Types', desc: 'نوع البيانات النصي للحروف والجمل داخل تنصيص مزدوج أو مفرد.', example: 'print("Hello Roblox")\nprint(\'Level 1\')' },
-    { id: 'tool-case-sensitivity', name: 'Case Sensitivity', category: 'Syntax', desc: 'لغة Luau تفرق بين الأحرف الكبيرة والصغيرة: true و print يجب أن تكون lowercase.', example: '-- صح: print(true)\n-- خطأ: Print(True)' },
-    { id: 'tool-quotes-rule', name: 'Matching Quotes Pattern', category: 'Patterns', desc: 'علامة التنصيص التي تبدأ بها النص يجب أن تكون نفسها التي تنهيه بها.', example: 'print("Player\'s HP")' }
+    {
+      id: 'tool-boolean',
+      name: 'Boolean (true / false)',
+      category: 'Data Types',
+      desc: 'نوع بيانات منطقي له قيمتان فقط (`true` أو `false`) للتحكم في الحالات والتشغيل.',
+      example: 'print(true)\nprint(false)'
+    },
+    {
+      id: 'tool-number',
+      name: 'Number (100, -50, 3.14)',
+      category: 'Data Types',
+      desc: 'النوع الرقمي الموحّد للأعداد الموجبة والسالبة والعشرية بدون علامات تنصيص.',
+      example: 'print(100)\nprint(-25.5)'
+    },
+    {
+      id: 'tool-string',
+      name: 'String ("..." / \'...\')',
+      category: 'Data Types',
+      desc: 'نوع البيانات النصي للحروف والجمل داخل تنصيص مزدوج أو مفرد.',
+      example: 'print("Hello Roblox")\nprint(\'Level 1\')'
+    },
+    {
+      id: 'tool-case-sensitivity',
+      name: 'Case Sensitivity',
+      category: 'Syntax',
+      desc: 'لغة `Luau` تفرق بين الأحرف الكبيرة والصغيرة: `print` و `true` و `false` يجب أن تكون صغيرة.',
+      example: '-- صح: print(true)\n-- خطأ: Print(True)'
+    },
+    {
+      id: 'tool-quotes-rule',
+      name: 'Matching Quotes Pattern',
+      category: 'Patterns',
+      desc: 'ابدأ النص وأنهِهِ بنفس نوع علامة التنصيص (`"..."` أو `\'...\'`).',
+      example: 'print("Player\'s HP")'
+    }
   ],
   quiz: [
-    { id: 'q1', type: 'predict', badge: 'توقّع المخرجات', prompt: 'أي من الأسطر التالية يطبع قيمة من نوع Boolean حقيقية (وليس نصاً أو خطأ)؟', code: `A) print("true")\nB) print(True)\nC) print(false)\nD) print('false')`, options: ['السطر A', 'السطر B', 'السطر C — كلمة false بأحرف صغيرة وبدون تنصيص', 'السطر D'], correctIndex: 2, explanation: 'السطر C هو الوحيد الصحيح كـ Boolean.' },
-    { id: 'q2', type: 'debug', badge: 'اكتشف الخطأ وصلّحه', prompt: 'هذا الكود فيه خطآن في كتابة القيمة المنطقية والنص. عدّل الأسطر لتصبح صالحة في Luau:', starterCode: `print(True)\nprint("Welcome to Roblox')`, validatorId: 'lesson03_q2', hint: 'اكتب true بأحرف صغيرة ووحّد علامات التنصيص في السطر الثاني.' },
-    { id: 'q3', type: 'fill', badge: 'أكمل النوع المناسب', prompt: 'اختر نوع البيانات الصحيح لكل خاصية داخل لعبة روبلوكس:', items: [{ label: 'CastShadow = true', answer: 'Boolean' }, { label: 'Transparency = 0.5', answer: 'Number' }, { label: 'WeaponName = "Katana"', answer: 'String' }, { label: 'ScoreChange = -25', answer: 'Number' }], choices: ['Boolean','Number','String'] },
-    { id: 'q4', type: 'order', badge: 'رتّب الأسطر', prompt: 'رتّب الأسطر بحيث يطبع أولاً اسم اللعبة (String)، ثم حالة السيرفر (Boolean)، ثم عدد اللاعبين (Number):', lines: [{ id: 'l2', text: 'print(true) -- Server Open' }, { id: 'l3', text: 'print(24) -- Max Players' }, { id: 'l1', text: 'print("Island Maker") -- Game Title' }], correctOrder: ['l1','l2','l3'] },
-    { id: 'q5', type: 'code', badge: 'تحدي كتابة كود حر', prompt: 'اكتب 3 أسطر print() تطبع: (1) قيمة Boolean، (2) رقم سالب أو عشري، و (3) نص بعلامات تنصيص مفردة (\'...\').', starterCode: `-- اكتب الحل هنا (3 أوامر print)\n`, validatorId: 'lesson03_q5' }
+    {
+      id: 'q1',
+      type: 'predict',
+      badge: 'اختيار من متعدد',
+      prompt: 'أي سطر من الأسطر التالية يطبع قيمة **منطقية حقيقية** من نوع `Boolean`؟',
+      code: `A) print("true")
+B) print(True)
+C) print(false)
+D) print('false')`,
+      options: [
+        'السطر `A` — لأن علامات التنصيص مطلوبة داخل `print()`',
+        'السطر `B` — لأن الحرف الأول كبير',
+        'السطر `C` — كلمة `false` بأحرف صغيرة وبدون تنصيص',
+        'السطر `D` — لأن التنصيص المفرد خاص بالـ `Boolean`'
+      ],
+      correctIndex: 2,
+      explanation: 'السطر `C` هو الوحيد الصحيح كقيمة `Boolean`. السطران `A` و `D` نصوص `String`, والسطر `B` خطأ بسبب حساسية الأحرف.',
+      wrongHint: 'تذكّر قاعدتين: الـ `Boolean` يُكتب بدون تنصيص وبأحرف صغيرة بالكامل.'
+    },
+    {
+      id: 'q2',
+      type: 'debug',
+      badge: 'اكتشف الخطأ وصلّحه',
+      prompt: `في الكود التالي **خطآن** (خطأ في السطر 1 وخطأ في السطر 2).
+عدّل الكود ليصبح صالحاً ويطبع قيمة \`Boolean\` ونصاً ترحيبياً بدون أخطاء:`,
+      starterCode: `print(True)
+print("Welcome to Roblox')`,
+      validatorId: 'lesson03_q2',
+      hint: 'في السطر الأول اجعل `true` بأحرف صغيرة، وفي السطر الثاني وحّد علامات التنصيص في البداية والنهاية.'
+    },
+    {
+      id: 'q3',
+      type: 'fill',
+      badge: 'طابق نوع البيانات',
+      prompt: 'اختر نوع البيانات الصحيح (`Boolean` أو `Number` أو `String`) لكل قيمة من القيم التالية:',
+      items: [
+        { label: 'CastShadow = true', answer: 'Boolean' },
+        { label: 'Transparency = 0.5', answer: 'Number' },
+        { label: 'WeaponName = "Katana"', answer: 'String' },
+        { label: 'ScoreChange = -25', answer: 'Number' },
+        { label: 'LevelCode = "100"', answer: 'String' }
+      ],
+      choices: ['Boolean', 'Number', 'String'],
+      explanation: 'رائع! خصوصاً انتباهك أن `"100"` داخل تنصيص تُعتبر `String` وليست `Number`.'
+    },
+    {
+      id: 'q4',
+      type: 'order',
+      badge: 'رتّب الأسطر',
+      prompt: `رتّب الأسطر الثلاثة بالترتيب التالي من الأعلى للأسفل:
+- **أولاً:** طباعة اسم اللعبة كـ \`String\`.
+- **ثانياً:** طباعة حالة السيرفر كـ \`Boolean\`.
+- **ثالثاً:** طباعة عدد اللاعبين كـ \`Number\`.`,
+      lines: [
+        { id: 'l2', text: 'print(true) -- Server Open' },
+        { id: 'l3', text: 'print(24) -- Max Players' },
+        { id: 'l1', text: 'print("Island Maker") -- Game Title' }
+      ],
+      correctOrder: ['l1', 'l2', 'l3'],
+      explanation: 'ترتيب مضبوط 100%! هكذا يتنفذ السكريبت سطراً بسطر من الأعلى للأسفل.'
+    },
+    {
+      id: 'q5',
+      type: 'code',
+      badge: 'تحدي كتابة كود حر',
+      prompt: `طبّق هدف الفيديو العملي واكتب **3 أوامر** \`print()\` من اختيارك بحيث تطبع:
+- قيمة \`Boolean\` (\`true\` أو \`false\`).
+- رقم **سالب أو عشري** (مثل \`-10\` أو \`3.5\`).
+- نص \`String\` مكتوب بعلامات **تنصيص مفردة** فقط (\`'...' \`).`,
+      starterCode: `-- اكتب 3 أوامر print هنا\n`,
+      validatorId: 'lesson03_q5',
+      hint: "مثال مقترح: print(true) ثم print(-15.5) ثم print('Ready!')"
+    }
   ]
 };
