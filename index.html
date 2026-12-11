@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <title>Luau Quest v4.1 | منصة تعلّم برمجة روبلوكس التفاعلية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/studio.css" />
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <h1>Luau Quest <span class="ver-tag">v4.1 🔒</span></h1>
+        <span class="brand-sub">بيئة تعلّم ومحاكي روبلوكس (Client / Server / Modules / Remotes)</span>
+      </div>
+    </div>
+
+    <nav class="main-nav">
+      <button class="nav-btn active" data-view="roadmap">🗺️ الخريطة</button>
+      <button class="nav-btn" data-view="sandbox">🧪 مختبر Studio</button>
+      <button class="nav-btn" data-view="toolbox">🧰 صندوق الأدوات <span id="toolbox-count" class="pill-count">0</span></button>
+      <button class="nav-btn" id="open-sync-btn">⚙️ التقدم والنسخ الاحتياطي</button>
+    </nav>
+
+    <div class="stats-bar">
+      <div class="stat-chip" title="نقاط الخبرة"><span class="stat-label">XP</span><strong id="stat-xp">0</strong></div>
+      <div class="stat-chip" title="الميداليات"><span class="stat-label">🏅</span><strong id="stat-medals">0</strong></div>
+      <div class="stat-chip" title="الإنجاز"><span class="stat-label">الإنجاز</span><strong id="stat-progress">0%</strong></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-roadmap" class="view active">
+      <div class="hero-card">
+        <div>
+          <span class="badge badge-accent">الإصدار 4.1 — آمن وجاهز لـ GitHub Pages</span>
+          <h2>خريطة تعلّم برمجة روبلوكس (Luau)</h2>
+          <p>ادرس الشرح المنظّم، حل الكويزات المتنوعة، واكسر بوابات الـ Roadblock بمشاريع أحادية أو متعددة السكريبتات (Server / Local / Module + RemoteEvents).</p>
+        </div>
+        <div class="progress-ring-box">
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-label"><span>تقدّمك في السلسلة</span><span id="hero-progress-text">0 / 1 درس</span></div>
+            <div class="progress-track"><div id="hero-progress-fill" class="progress-fill" style="width: 0%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div id="roadmap-list" class="roadmap-path"></div>
+    </section>
+
+    <section id="view-lesson" class="view">
+      <div class="lesson-header">
+        <button id="back-to-roadmap" class="btn btn-ghost">← العودة للخريطة</button>
+        <div class="lesson-actions">
+          <a id="lesson-video-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline">▶ شاهد الفيديو الأصلي</a>
+          <button id="lesson-print-btn" class="btn btn-outline">🖨️ طباعة / حفظ PDF</button>
+        </div>
+      </div>
+      <div id="lesson-banner" class="lesson-banner"></div>
+      <div class="sub-tabs">
+        <button class="sub-tab active" data-subtab="guide">📖 الشرح المنظّم</button>
+        <button class="sub-tab" data-subtab="quiz">🧪 اختبر فهمك <span id="quiz-badge" class="pill-count">0/5</span></button>
+      </div>
+      <div id="subtab-guide" class="subtab-panel active"></div>
+      <div id="subtab-quiz" class="subtab-panel"></div>
+    </section>
+
+    <section id="view-roadblock" class="view">
+      <div class="lesson-header">
+        <button id="rb-back-btn" class="btn btn-ghost">← العودة للخريطة</button>
+        <div id="rb-medal-strip" class="lesson-actions"></div>
+      </div>
+      <div id="rb-banner" class="lesson-banner rb-banner"></div>
+      <div id="rb-tier-tabs" class="sub-tabs"></div>
+      <div id="rb-workspace"></div>
+    </section>
+
+    <section id="view-sandbox" class="view">
+      <div class="lesson-banner sandbox-banner">
+        <div class="node-meta"><span class="badge badge-video">🧪 Mini Roblox Studio</span><span class="badge badge-game">Server + Client + Module + RemoteEvents</span></div>
+        <h2>مختبر روبلوكس الحر (Studio Sandbox)</h2>
+        <p>الـ Explorer متاح لك هنا في أي وقت! جرّب Server Scripts في ServerScriptService و LocalScripts في StarterPlayerScripts و RemoteEvents في ReplicatedStorage، وشغّل الإيفنتات حياً وشاهد تحديث الخصائص.</p>
+      </div>
+      <div id="sandbox-mount"></div>
+    </section>
+
+    <section id="view-toolbox" class="view">
+      <div class="section-head">
+        <div>
+          <h2>🧰 صندوق الأدوات البرمجية (My Toolbox)</h2>
+          <p>كل أداة أو نوع بيانات أو خدمة روبلوكس تتعلمها تنضاف هنا تلقائياً كمرجع سريع.</p>
+        </div>
+        <div class="toolbox-controls">
+          <input id="toolbox-search" type="text" class="input" placeholder="ابحث عن أداة (مثل Boolean, RemoteEvent, require)..." />
+          <div id="toolbox-filters" class="filter-pills"></div>
+        </div>
+      </div>
+      <div id="toolbox-grid" class="toolbox-grid"></div>
+    </section>
+  </main>
+
+  <div id="sync-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><h3>⚙️ التقدم والنسخ الاحتياطي</h3><button class="icon-btn close-modal" data-close="sync-modal">✕</button></div>
+      <div class="modal-body">
+        <div class="sync-block">
+          <h4>النسخ الاحتياطي لتقدّمك (Export / Import)</h4>
+          <p class="muted">تقدمك وكودك في المشاريع محفوظ محلياً داخل متصفحك فقط (لا يُرسل لأي سيرفر خارجي). يمكنك تصدير نسخة احتياطية كملف JSON لنقلها لجهاز آخر.</p>
+          <div class="btn-row">
+            <button id="export-progress-btn" class="btn btn-primary">⬇ تصدير تقدمي (JSON)</button>
+            <label class="btn btn-outline file-btn">⬆ استيراد تقدم<input id="import-progress-input" type="file" accept=".json" hidden /></label>
+            <button id="reset-progress-btn" class="btn btn-danger">🗑️ تصفير كل التقدم</button>
+          </div>
+        </div>
+        <hr class="divider" />
+        <div class="sync-block">
+          <h4>🔒 حالة الأمان في هذا الإصدار (v4.1)</h4>
+          <p class="muted">• لا توجد اتصالات شبكية خارجية (CSP: <code>connect-src 'none'</code>).<br>• محرك Luau معزول ضد Prototype Pollution وحلقات التجميد.<br>• إضافة الدروس تتم عبر تحديث ملف <code>index.html</code> على GitHub لضمان الأمان والثبات على كل أجهزتك.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Core Security & Storage -->
+  <script src="js/security.js"></script>
+  <script src="js/storage.js"></script>
+
+  <!-- Luau & Roblox Studio Mock Engine -->
+  <script src="js/engine/lexer.js"></script>
+  <script src="js/engine/parser.js"></script>
+  <script src="js/engine/roblox-api.js"></script>
+  <script src="js/engine/runtime.js"></script>
+
+  <!-- UI Components -->
+  <script src="js/ui/editor.js"></script>
+  <script src="js/ui/explorer.js"></script>
+  <script src="js/ui/quiz.js"></script>
+  <script src="js/ui/roadblock.js"></script>
+  <script src="js/ui/sandbox.js"></script>
+
+  <!-- Curriculum Data -->
+  <script src="js/data/roadmap.js"></script>
+  <script src="js/data/lesson03.js"></script>
+  <script src="js/data/roadblock01.js"></script>
+  <script src="js/data/roadblock02.js"></script>
+
+  <!-- App Bootstrap -->
+  <script src="js/app.js"></script>
+</body>
+</html>
