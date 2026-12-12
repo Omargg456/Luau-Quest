@@ -33,6 +33,24 @@
     document.getElementById('toolbox-count').textContent = state.unlockedTools.length;
     document.getElementById('hero-progress-text').textContent = `${doneLessons}/${availableIds.length} دروس متاحة • ${brokenRbs}/${rbKeys.length} بوابات`;
     document.getElementById('hero-progress-fill').style.width = pct + '%';
+    const ctaBtn = document.getElementById('hero-continue-btn');
+    if (ctaBtn) {
+      const nextNode = (window.LuauQuest.Roadmap || []).find(n => {
+        if (n.type === 'lesson') return Boolean(window.LuauQuest.Lessons[n.id]) && !state.completedLessons.includes(n.id);
+        if (n.type === 'roadblock') return Boolean(window.LuauQuest.Roadblocks[n.id]) && (state.roadblockMedals[n.id] || []).length === 0;
+        return false;
+      });
+      if (nextNode) {
+        ctaBtn.classList.remove('hidden');
+        ctaBtn.textContent = nextNode.type === 'roadblock' ? `⚔️ أكمل التحدي: ${nextNode.title.split('—')[0].trim()}` : `▶ أكمل التعلم: الدرس #${nextNode.number}`;
+        ctaBtn.onclick = () => {
+          if (nextNode.type === 'roadblock') { RoadblockArena.open(nextNode.id, updateHeaderStats, showToast); switchView('roadblock'); }
+          else openLesson(nextNode.id);
+        };
+      } else {
+        ctaBtn.classList.add('hidden');
+      }
+    }
   }
 
   function renderTrackTabs(activeTrack) {
@@ -189,10 +207,33 @@
           </div>
         `).join('')}
       </div>
-      <div class="btn-row" style="margin-top:18px"><button id="go-to-quiz-btn" class="btn btn-primary">🧪 انتقل لاختبار الدرس الآن ←</button></div>
+      <div class="btn-row" style="margin-top:18px;justify-content:space-between">
+        <button id="go-to-quiz-btn" class="btn btn-primary">🧪 انتقل لاختبار الدرس الآن ←</button>
+        <div id="lesson-step-nav" class="btn-row" style="margin-top:0"></div>
+      </div>
     `;
     guideEl.appendChild(uCard);
     uCard.querySelector('#go-to-quiz-btn').onclick = () => switchSubTab('quiz');
+
+    const navHost = uCard.querySelector('#lesson-step-nav');
+    const availableOrder = (window.LuauQuest.Roadmap || []).filter(n =>
+      (n.type === 'lesson' && window.LuauQuest.Lessons[n.id]) || (n.type === 'roadblock' && window.LuauQuest.Roadblocks[n.id])
+    );
+    const curIdx = availableOrder.findIndex(n => n.id === lessonId);
+    if (curIdx > 0) {
+      const prevN = availableOrder[curIdx - 1];
+      const pb = document.createElement('button'); pb.className = 'btn btn-outline btn-sm';
+      pb.textContent = prevN.type === 'lesson' ? `→ الدرس #${prevN.number}` : '→ البوابة السابقة';
+      pb.onclick = () => prevN.type === 'lesson' ? openLesson(prevN.id) : (RoadblockArena.open(prevN.id, updateHeaderStats, showToast), switchView('roadblock'));
+      navHost.appendChild(pb);
+    }
+    if (curIdx >= 0 && curIdx + 1 < availableOrder.length) {
+      const nextN = availableOrder[curIdx + 1];
+      const nb = document.createElement('button'); nb.className = 'btn btn-outline btn-sm';
+      nb.textContent = nextN.type === 'lesson' ? `الدرس التالي #${nextN.number} ←` : `⚔️ ${nextN.title.split('—')[0].trim()} ←`;
+      nb.onclick = () => nextN.type === 'lesson' ? openLesson(nextN.id) : (RoadblockArena.open(nextN.id, updateHeaderStats, showToast), switchView('roadblock'));
+      navHost.appendChild(nb);
+    }
 
     const state = Storage.load();
     document.getElementById('quiz-badge').textContent = `${(state.solvedQuestions[lesson.id] || []).length}/${lesson.quiz.length}`;
@@ -259,7 +300,7 @@
     f.text().then(t => { Storage.importJSON(t); renderRoadmap(); showToast('تم استيراد تقدمك بأمان!'); }).catch(err => showToast('خطأ: ' + err.message));
     e.target.value = '';
   };
-  document.getElementById('reset-progress-btn').onclick = () => { if (confirm('هل أنت متأكد من تصفير كل التقدم؟')) { Storage.reset(); renderRoadmap(); showToast('تم تصفير التقدم.'); } };
+  document.getElementById('reset-progress-btn').onclick = async () => { if (await window.LuauQuest.Dialogs.confirm('تصفير التقدم', 'هل أنت متأكد من حذف كل نقاط XP والدروس المكتملة والمسودات؟', true)) { Storage.reset(); renderRoadmap(); showToast('تم تصفير التقدم.'); } };
 
   renderRoadmap();
 })();

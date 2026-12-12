@@ -53,14 +53,15 @@ window.LuauQuest.ExplorerTree = (function () {
       popSearch.focus();
     }
 
-    function insertObject(className) {
+    async function insertObject(className) {
       const nodes = getNodes();
       const parentPath = insertTarget.path;
       const defaultName = Cat.getUniqueName(nodes, parentPath, className);
-      const input = prompt(`اسم الكائن الجديد (${className}) داخل ${parentPath}:`, defaultName);
+      const Dlg = window.LuauQuest.Dialogs;
+      const input = await Dlg.prompt(`+ إضافة ${className}`, `أدخل اسم الكائن الجديد داخل ${parentPath}:`, defaultName);
       if (input === null) return;
       const cleanName = Cat.sanitizeObjectName(input || defaultName);
-      if (!cleanName) { alert('الاسم يجب أن يبدأ بحرف إنجليزي أو _ ويحتوي أحرفاً وأرقاماً فقط.'); return; }
+      if (!cleanName) { await Dlg.alert('اسم غير صالح', 'الاسم يجب أن يبدأ بحرف إنجليزي أو _ ويحتوي أحرفاً وأرقاماً فقط.'); return; }
       const uniqueName = Cat.getUniqueName(nodes, parentPath, cleanName);
       const newObj = Cat.createDefaultNode(parentPath, className, uniqueName);
       nodes.push(newObj);
@@ -151,13 +152,14 @@ window.LuauQuest.ExplorerTree = (function () {
 
           if (item.kind === 'user') {
             const renB = document.createElement('button'); renB.type = 'button'; renB.className = 'tree-act-btn'; renB.title = 'إعادة تسمية'; renB.textContent = '✏️';
-            renB.onclick = (e) => {
+            renB.onclick = async (e) => {
               e.stopPropagation();
-              const inp = prompt('الاسم الجديد (أحرف إنجليزية وأرقام فقط):', item.name);
+              const Dlg = window.LuauQuest.Dialogs;
+              const inp = await Dlg.prompt('إعادة تسمية', 'الاسم الجديد (أحرف إنجليزية وأرقام فقط):', item.name);
               if (inp === null) return;
               const clean = Cat.sanitizeObjectName(inp);
-              if (!clean) { alert('الاسم غير صالح — ابدأ بحرف إنجليزي أو _.'); return; }
-              if (!Cat.renameNodeCascade(nodes, item.nodeIdx, clean)) { alert('يوجد كائن آخر بنفس الاسم في هذا المجلد.'); return; }
+              if (!clean) { await Dlg.alert('اسم غير صالح', 'ابدأ بحرف إنجليزي أو _ واستخدم أحرفاً وأرقاماً فقط.'); return; }
+              if (!Cat.renameNodeCascade(nodes, item.nodeIdx, clean)) { await Dlg.alert('اسم مكرر', 'يوجد كائن آخر بنفس الاسم في هذا المجلد.'); return; }
               onMutate({ type: 'rename', nodeIdx: item.nodeIdx, path: Cat.getNodePath(nodes[item.nodeIdx]) });
             };
             const dupB = document.createElement('button'); dupB.type = 'button'; dupB.className = 'tree-act-btn'; dupB.title = 'تكرار (Duplicate)'; dupB.textContent = '⧉';
@@ -167,10 +169,12 @@ window.LuauQuest.ExplorerTree = (function () {
               if (newIdx >= 0) onMutate({ type: 'duplicate', nodeIdx: newIdx, path: Cat.getNodePath(nodes[newIdx]), className: nodes[newIdx].className });
             };
             const delB = document.createElement('button'); delB.type = 'button'; delB.className = 'tree-act-btn del'; delB.title = 'حذف'; delB.textContent = '✕';
-            delB.onclick = (e) => {
+            delB.onclick = async (e) => {
               e.stopPropagation();
+              const Dlg = window.LuauQuest.Dialogs;
               const d = Cat.countDescendants(nodes, item.nodeIdx);
-              if (!confirm(d > 0 ? `حذف "${item.name}" وجميع أبنائه (${d})؟` : `هل تريد حذف "${item.name}"؟`)) return;
+              const ok = await Dlg.confirm('تأكيد الحذف', d > 0 ? `هل تريد حذف "${item.name}" وجميع أبنائه (${d})؟` : `هل تريد حذف "${item.name}"؟`, true);
+              if (!ok) return;
               Cat.deleteNodeSubtree(nodes, item.nodeIdx);
               onMutate({ type: 'delete', path: 'Workspace' });
             };

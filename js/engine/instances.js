@@ -96,12 +96,12 @@ window.LuauQuest.Engine.Instances = (function () {
       Connect: function (fn) {
         if (typeof fn !== 'function') throw new Error(`:${name}:Connect() يتطلب دالة (function).`);
         const entry = { fn, active: true }; listeners.push(entry);
-        return { Connected: true, Disconnect: function () { entry.active = false; this.Connected = false; } };
+        const conn = { _isSignal: true, Connected: true, Disconnect: function () { entry.active = false; conn.Connected = false; } }; return conn;
       },
       Once: function (fn) {
         if (typeof fn !== 'function') throw new Error(`:${name}:Once() يتطلب دالة (function).`);
         const entry = { fn, active: true, once: true }; listeners.push(entry);
-        return { Connected: true, Disconnect: function () { entry.active = false; this.Connected = false; } };
+        const conn = { _isSignal: true, Connected: true, Disconnect: function () { entry.active = false; conn.Connected = false; } }; return conn;
       },
       _fire: function (...args) {
         listeners.slice().forEach(l => {
@@ -322,6 +322,19 @@ window.LuauQuest.Engine.Instances = (function () {
       }
     }
 
+    if ((className === 'Part' || className === 'SpawnLocation') && window.LuauQuest.Engine.Types) {
+      const T = window.LuauQuest.Engine.Types;
+      if (base.Size && typeof base.Size === 'object' && base.Size._luauType !== 'Vector3') {
+        base.Size = T.Vector3.new(base.Size.X, base.Size.Y, base.Size.Z);
+      }
+      if (base.Position && typeof base.Position === 'object' && base.Position._luauType !== 'Vector3') {
+        base.Position = T.Vector3.new(base.Position.X, base.Position.Y, base.Position.Z);
+      }
+      if (base.Position && (!props || !props.CFrame)) {
+        base.CFrame = T.CFrame.new(base.Position.X, base.Position.Y, base.Position.Z);
+      }
+    }
+
     const proxy = new Proxy(base, {
       get(target, prop) {
         if (typeof prop === 'string' && !window.LuauQuest.Security.isSafeKey(prop)) return undefined;
@@ -341,8 +354,12 @@ window.LuauQuest.Engine.Instances = (function () {
         }
         const prev = target[prop];
         target[prop] = norm;
-        if (prop === 'Position' && norm && typeof norm === 'object' && 'X' in norm && window.LuauQuest.Engine.Types) {
-          target.CFrame = window.LuauQuest.Engine.Types.CFrame.new(norm.X, norm.Y, norm.Z);
+        if ((prop === 'Position' || prop === 'Size') && norm && typeof norm === 'object' && 'X' in norm && window.LuauQuest.Engine.Types) {
+          if (norm._luauType !== 'Vector3') {
+            norm = window.LuauQuest.Engine.Types.Vector3.new(norm.X, norm.Y, norm.Z);
+            target[prop] = norm;
+          }
+          if (prop === 'Position') target.CFrame = window.LuauQuest.Engine.Types.CFrame.new(norm.X, norm.Y, norm.Z);
         }
         if (prop === 'CFrame' && norm && norm._luauType === 'CFrame') {
           target.Position = norm.Position;

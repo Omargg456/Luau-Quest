@@ -192,7 +192,7 @@ window.LuauQuest.ViewportPreview = (function () {
           const label = document.createElement('div'); label.className = 'stage-part-label';
           label.textContent = (item.className === 'SpawnLocation' ? '📍 ' : '') + item.name;
           const meta = document.createElement('div'); meta.className = 'stage-part-meta';
-          meta.textContent = `${item.size.X}×${item.size.Y}×${item.size.Z} • T:${item.transparency}`;
+          meta.textContent = `S:${item.size.X}×${item.size.Y}×${item.size.Z} • P:(${Math.round(item.pos.X||0)},${Math.round(item.pos.Y||0)},${Math.round(item.pos.Z||0)})`;
 
           const actBtn = document.createElement('button');
           actBtn.type = 'button'; actBtn.className = 'stage-part-act';

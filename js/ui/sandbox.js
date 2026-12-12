@@ -62,19 +62,26 @@ window.LuauQuest.Sandbox = (function () {
     const bar = document.createElement('div'); bar.className = 'btn-row'; bar.style.marginBottom = '14px';
     bar.innerHTML = `<span class="muted" style="font-weight:700">قوالب جاهزة للتجربة:</span>`;
     const host = document.createElement('div');
-    function loadTpl(k) {
+    const { Storage } = window.LuauQuest;
+    const SANDBOX_KEY = 'sandbox_active_project';
+    function loadTpl(k, useSaved = false) {
+      const saved = useSaved ? Storage.getDraft(SANDBOX_KEY) : null;
       window.LuauQuest.StudioWorkspace.mount(host, {
-        starterNodes: TEMPLATES[k].nodes, allowAddObjects: true, showTriggers: true,
-        runLabel: '▶ تشغيل المختبر (Server + Client)'
+        starterNodes: TEMPLATES[k].nodes,
+        initialNodes: Array.isArray(saved) && saved.length ? saved : null,
+        allowAddObjects: true, showTriggers: true,
+        runLabel: '▶ تشغيل المختبر (Server + Client)',
+        onChange: (nodes) => Storage.saveDraft(SANDBOX_KEY, nodes)
       });
-      if (showToast) showToast('تم تحميل قالب: ' + TEMPLATES[k].label);
+      if (!useSaved) Storage.saveDraft(SANDBOX_KEY, TEMPLATES[k].nodes);
+      if (showToast && !useSaved) showToast('تم تحميل قالب: ' + TEMPLATES[k].label);
     }
     Object.entries(TEMPLATES).forEach(([k, t]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-outline btn-sm';
-      b.textContent = t.label; b.onclick = () => loadTpl(k); bar.appendChild(b);
+      b.textContent = t.label; b.onclick = () => loadTpl(k, false); bar.appendChild(b);
     });
     mountEl.innerHTML = ''; mountEl.append(bar, host);
-    loadTpl('partStage');
+    loadTpl('partStage', true);
   }
   return { init };
 })();

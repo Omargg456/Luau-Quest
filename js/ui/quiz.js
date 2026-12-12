@@ -6,7 +6,7 @@ window.LuauQuest.Quiz = (function () {
   const { escapeHtml, formatInline, formatRichText } = window.LuauQuest.Security;
 
   function highlightLuau(code) {
-    const tokenRe = /(--[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(true|false|nil)\b|\b(local|function|end|if|then|else|elseif|return|for|in|while|do|repeat|until|break|continue|and|or|not)\b|\b(print|warn|require|pairs|ipairs|tostring|tonumber|type|typeof)\b|(-?\d+(?:_\d+)*(?:\.\d+)?)/g;
+    const tokenRe = /(--\[\[[\s\S]*?\]\]|--[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`])*`)|\b(true|false|nil)\b|\b(local|function|end|if|then|else|elseif|return|for|in|while|do|repeat|until|break|continue|and|or|not)\b|\b(print|warn|error|assert|pcall|xpcall|require|pairs|ipairs|next|select|tostring|tonumber|type|typeof|setmetatable|getmetatable|rawget|rawset|unpack|tick)\b|\b(game|workspace|script|Instance|Vector3|CFrame|UDim|UDim2|Color3|BrickColor|TweenInfo|RaycastParams|Random|Enum|task|math|string|table|coroutine|os)\b|(-?\d+(?:_\d+)*(?:\.\d+)?)/g;
     let out = '', last = 0, m;
     while ((m = tokenRe.exec(code)) !== null) {
       if (m.index > last) out += escapeHtml(code.slice(last, m.index));
@@ -16,7 +16,8 @@ window.LuauQuest.Quiz = (function () {
       else if (m[3]) out += `<span class="tok-bool">${full}</span>`;
       else if (m[4]) out += `<span class="tok-kw">${full}</span>`;
       else if (m[5]) out += `<span class="tok-fn">${full}</span>`;
-      else if (m[6]) out += `<span class="tok-num">${full}</span>`;
+      else if (m[6]) out += `<span class="tok-api">${full}</span>`;
+      else if (m[7]) out += `<span class="tok-num">${full}</span>`;
       last = tokenRe.lastIndex;
     }
     if (last < code.length) out += escapeHtml(code.slice(last));

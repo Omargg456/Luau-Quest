@@ -18,8 +18,7 @@ window.LuauQuest.Roadblocks['rb-01'] = {
         const hasStr = flat.some(p => p.type === 'string' && String(p.value).trim().length > 0);
         const hasNum = flat.some(p => p.type === 'number');
         const hasBool = flat.some(p => p.type === 'boolean');
-        const builtins = new Set(['game','workspace','script','require','print','warn','tostring','tonumber','type','typeof','assert','pcall','pairs','ipairs','table','math','string','task','wait','Instance','BrickColor','Color3','Vector3','UDim2']);
-        const customVars = Object.keys(res.locals).length + Object.keys(res.globals).filter(k => !builtins.has(k)).length;
+        const customVars = Object.keys(res.locals || {}).length + (res.userGlobals ? res.userGlobals.length : 0);
         const tests = [
           { name: 'طباعة نص غير فارغ (String)', pass: hasStr, detail: hasStr ? 'OK' : 'لم يُطبع نص' },
           { name: 'طباعة رقم (Number)', pass: hasNum, detail: hasNum ? 'OK' : 'لم يُطبع رقم' },

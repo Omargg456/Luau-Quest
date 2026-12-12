@@ -42,9 +42,9 @@ window.LuauQuest.Security = (function () {
     if (/^(true|false|nil|Boolean|BoolValue)$/i.test(t)) return 'ic-bool';
     if (/^(Number|IntValue|NumberValue|-?\d[\d_.]*)$/i.test(t)) return 'ic-num';
     if (/^(String|StringValue|&quot;.*&quot;|&#39;.*&#39;)$/i.test(t)) return 'ic-str';
-    if (/^(local|function|end|if|then|else|elseif|return|for|while|do|and|or|not)$/.test(t)) return 'ic-kw';
+    if (/^(local|function|end|if|then|else|elseif|return|for|in|while|do|repeat|until|break|continue|and|or|not)$/.test(t)) return 'ic-kw';
     if (/\(.*\)$/.test(t) || /^(print|warn|require|tostring|tonumber|type|typeof)$/.test(t)) return 'ic-fn';
-    if (/^(Explorer|Properties|Output|Workspace|workspace|ReplicatedStorage|ServerScriptService|StarterPlayer|StarterPlayerScripts|StarterGui|Players|Part|Baseplate|Script|LocalScript|ModuleScript|RemoteEvent|RemoteFunction|Instance|CastShadow|Transparency|BrickColor|Anchored|Name|WalkSpeed|leaderstats|Play|Stop|View|Home|Model|Test|Avatar|Plugins|Select|Move|Scale|Rotate|SpawnLocation|Camera|Terrain|Enabled|Tab|camelCase|File|Luau|Lua)$/i.test(t)) {
+    if (/^(Explorer|Properties|Output|Workspace|workspace|ReplicatedStorage|ServerScriptService|ServerStorage|ReplicatedFirst|StarterPlayer|StarterPlayerScripts|StarterCharacterScripts|StarterGui|StarterPack|Players|Lighting|SoundService|Teams|TweenService|UserInputService|ContextActionService|RunService|DataStoreService|CollectionService|BadgeService|TeleportService|HttpService|Debris|Part|Baseplate|Script|LocalScript|ModuleScript|RemoteEvent|RemoteFunction|BindableEvent|Instance|Humanoid|Character|Vector3|CFrame|UDim2|UDim|Color3|BrickColor|TweenInfo|RaycastParams|Raycast|Enum|ScreenGui|Frame|ScrollingFrame|TextButton|TextLabel|TextBox|UICorner|UIListLayout|UIGridLayout|UIGradient|RichText|ClickDetector|ProximityPrompt|Sound|CastShadow|Transparency|Anchored|CanCollide|Material|Name|WalkSpeed|Health|leaderstats|Play|Stop|View|Home|Model|Test|Avatar|Plugins|Select|Move|Scale|Rotate|SpawnLocation|Camera|Terrain|Enabled|Tab|camelCase|File|Luau|Lua|Metatable|Coroutine|MouseButton1Click|FocusLost|Touched|PlayerAdded|Heartbeat|RenderStepped)$/i.test(t)) {
       return 'ic-studio';
     }
     return 'ic-default';

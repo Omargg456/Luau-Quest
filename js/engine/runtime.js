@@ -108,12 +108,16 @@ window.LuauQuest.Engine.Runtime = (function () {
         typeof: Types.typeofValue,
         assert: (c, m) => { if (c === false || c == null) throw new Error(m || 'Assertion failed!'); return c; },
         pcall: (fn, ...a) => {
-          try { const r = fn(...a); return r && r._multi ? multi(true, ...r.values) : multi(true, r ?? null); }
-          catch (e) { return multi(false, e.message); }
+          try {
+            const r = typeof fn === 'function' && fn._gen ? Evaluator.runSync(fn._gen(...a)) : fn(...a);
+            return r && r._multi ? multi(true, ...r.values) : multi(true, r ?? null);
+          } catch (e) { return multi(false, e.message); }
         },
         xpcall: (fn, errH, ...a) => {
-          try { const r = fn(...a); return r && r._multi ? multi(true, ...r.values) : multi(true, r ?? null); }
-          catch (e) { return multi(false, typeof errH === 'function' ? errH(e.message) : e.message); }
+          try {
+            const r = typeof fn === 'function' && fn._gen ? Evaluator.runSync(fn._gen(...a)) : fn(...a);
+            return r && r._multi ? multi(true, ...r.values) : multi(true, r ?? null);
+          } catch (e) { return multi(false, typeof errH === 'function' ? errH(e.message) : e.message); }
         },
         pairs: (tbl) => ({ _iterType: 'pairs', tbl: tbl || createSafeMap() }),
         ipairs: (tbl) => ({ _iterType: 'ipairs', tbl: tbl || createSafeMap() }),
@@ -138,12 +142,13 @@ window.LuauQuest.Engine.Runtime = (function () {
       const tokens = Lexer.tokenize(code);
       const ast = Parser.parse(tokens);
       const globalEnv = createEnv(context, scriptInst);
+      const userGlobals = new Set();
       const rootScope = { parent: globalEnv, vars: createSafeMap(), context };
-      const ev = Evaluator.createEvaluator({ context, globalEnv, metatables, stdGlobals, tree, toLuauString, tickStep, maxStrLen: MAX_STR_LEN });
+      const ev = Evaluator.createEvaluator({ context, globalEnv, userGlobals, metatables, stdGlobals, tree, toLuauString, tickStep, maxStrLen: MAX_STR_LEN });
       const ret = Evaluator.runSync(ev.execBlock(ast, rootScope));
       const returnValue = ret && ret.signal === 'return' ? (ret.values[0] ?? null) : null;
       if (isModule && returnValue === null) throw new Error(`ModuleScript "${scriptInst ? scriptInst.Name : ''}" يجب أن يرجع قيمة (مثل return module)!`);
-      return { tokens, ast, locals: rootScope.vars, globals: globalEnv.vars, returnValue };
+      return { tokens, ast, locals: rootScope.vars, globals: globalEnv.vars, userGlobals: Array.from(userGlobals), returnValue };
     }
 
     function collectScripts(parentInst, list) {
@@ -225,11 +230,20 @@ window.LuauQuest.Engine.Runtime = (function () {
     const session = createSession([]);
     try {
       const exec = session.executeCode(code, 'Server', null, false);
-      return Object.assign(session.getResult(), { ok: true, error: null, tokens: exec.tokens, ast: exec.ast, locals: exec.locals, globals: exec.globals });
+      return Object.assign(session.getResult(), { ok: true, error: null, tokens: exec.tokens, ast: exec.ast, locals: exec.locals, globals: exec.globals, userGlobals: exec.userGlobals });
     } catch (err) {
-      return Object.assign(session.getResult(), { ok: false, error: err.message, tokens: [], ast: [], locals: {}, globals: {} });
+      return Object.assign(session.getResult(), { ok: false, error: err.message, tokens: [], ast: [], locals: {}, globals: {}, userGlobals: [] });
+    }
+  }
+  function checkSyntax(code) {
+    try {
+      const tokens = Lexer.tokenize(code || '');
+      Parser.parse(tokens);
+      return { ok: true, error: null };
+    } catch (err) {
+      return { ok: false, error: err.message };
     }
   }
   function runProject(projectNodes) { return createSession(projectNodes).start(); }
-  return { run, runProject, createSession };
+  return { run, runProject, createSession, checkSyntax };
 })();

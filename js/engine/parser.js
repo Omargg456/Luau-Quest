@@ -1,7 +1,7 @@
 'use strict';
 window.LuauQuest = window.LuauQuest || {};
 
-/* ==================== 3. ENGINE: PARSER (v5.0) ==================== */
+/* ==================== 3. ENGINE: PARSER (v6.0) ==================== */
 window.LuauQuest.Engine.Parser = (function () {
   const COMPOUND_OPS = ['+=', '-=', '*=', '/=', '//=', '%=', '^=', '..='];
 
@@ -24,6 +24,44 @@ window.LuauQuest.Engine.Parser = (function () {
     function enterDepth() { if (++depth > MAX_DEPTH) throw new Error('تداخل الكود عميق جداً (Recursion/Nesting limit).'); }
     function leaveDepth() { depth--; }
 
+    // Skip optional Luau type annotation after `:` or `=` in `type Alias = ...`
+    function skipTypeAnnotation() {
+      enterDepth();
+      const skipAtom = () => {
+        if (match('op', '(')) {
+          let d = 1;
+          while (peek().type !== 'eof' && d > 0) {
+            if (match('op', '(')) d++;
+            else if (match('op', ')')) d--;
+            else next();
+          }
+          if (match('op', '->')) skipTypeAnnotation();
+        } else if (match('op', '{')) {
+          let d = 1;
+          while (peek().type !== 'eof' && d > 0) {
+            if (match('op', '{')) d++;
+            else if (match('op', '}')) d--;
+            else next();
+          }
+        } else if (peek().type === 'id' || peek().type === 'string' || (peek().type === 'kw' && ['nil', 'true', 'false'].includes(peek().value))) {
+          next();
+          while (match('op', '.')) { if (peek().type === 'id') next(); }
+          if (match('op', '<')) {
+            let d = 1;
+            while (peek().type !== 'eof' && d > 0) {
+              if (match('op', '<')) d++;
+              else if (match('op', '>')) d--;
+              else next();
+            }
+          }
+        }
+        match('op', '?');
+      };
+      skipAtom();
+      while (match('op', '|') || match('op', '&')) skipAtom();
+      leaveDepth();
+    }
+
     function parseBlock(stopKws) {
       enterDepth();
       const body = [];
@@ -38,13 +76,32 @@ window.LuauQuest.Engine.Parser = (function () {
 
     function parseStmt() {
       const t = peek();
+
+      // Luau type alias: `type Foo = ...` or `export type Foo = ...`
+      if (t.type === 'id' && t.value === 'export' && peek(1).type === 'id' && peek(1).value === 'type' && peek(2).type === 'id') {
+        next(); next(); next();
+        if (match('op', '<')) { let d = 1; while (peek().type !== 'eof' && d > 0) { if (match('op', '<')) d++; else if (match('op', '>')) d--; else next(); } }
+        if (match('op', '=')) skipTypeAnnotation();
+        return { type: 'NoOp', line: t.line };
+      }
+      if (t.type === 'id' && t.value === 'type' && peek(1).type === 'id' && (peek(2).value === '=' || peek(2).value === '<')) {
+        next(); next();
+        if (match('op', '<')) { let d = 1; while (peek().type !== 'eof' && d > 0) { if (match('op', '<')) d++; else if (match('op', '>')) d--; else next(); } }
+        if (match('op', '=')) skipTypeAnnotation();
+        return { type: 'NoOp', line: t.line };
+      }
+
       if (match('kw', 'local')) {
         if (match('kw', 'function')) {
           const name = expect('id', undefined, 'يجب كتابة اسم الدالة بعد function').value;
           return { type: 'LocalFunc', name, fn: parseFuncBody(false), line: t.line };
         }
         const names = [expect('id', undefined, 'متوقع اسم متغير بعد local').value];
-        while (match('op', ',')) names.push(expect('id').value);
+        if (match('op', ':')) skipTypeAnnotation();
+        while (match('op', ',')) {
+          names.push(expect('id').value);
+          if (match('op', ':')) skipTypeAnnotation();
+        }
         let values = [];
         if (match('op', '=')) {
           values.push(parseExpr());
@@ -56,8 +113,8 @@ window.LuauQuest.Engine.Parser = (function () {
       if (match('kw', 'function')) {
         let target = { type: 'Var', name: expect('id').value, line: t.line };
         let isMethod = false;
-        while (match('op', '.')) target = { type: 'Member', obj: target, prop: expect('id').value };
-        if (match('op', ':')) { target = { type: 'Member', obj: target, prop: expect('id').value }; isMethod = true; }
+        while (match('op', '.')) target = { type: 'Member', obj: target, prop: expect('id').value, line: t.line };
+        if (match('op', ':')) { target = { type: 'Member', obj: target, prop: expect('id').value, line: t.line }; isMethod = true; }
         return { type: 'FuncAssign', target, fn: parseFuncBody(isMethod), line: t.line };
       }
 
@@ -94,6 +151,7 @@ window.LuauQuest.Engine.Parser = (function () {
 
       if (match('kw', 'for')) {
         const firstVar = expect('id').value;
+        if (match('op', ':')) skipTypeAnnotation();
         if (match('op', '=')) {
           const start = parseExpr(); expect('op', ','); const stop = parseExpr();
           const step = match('op', ',') ? parseExpr() : null;
@@ -103,7 +161,10 @@ window.LuauQuest.Engine.Parser = (function () {
           return { type: 'ForNum', varName: firstVar, start, stop, step, body, line: t.line };
         }
         const vars = [firstVar];
-        while (match('op', ',')) vars.push(expect('id').value);
+        while (match('op', ',')) {
+          vars.push(expect('id').value);
+          if (match('op', ':')) skipTypeAnnotation();
+        }
         expect('kw', 'in', "متوقع '=' أو 'in'");
         const iterExpr = parseExpr();
         expect('kw', 'do', "ناقص 'do'");
@@ -124,7 +185,6 @@ window.LuauQuest.Engine.Parser = (function () {
 
       if (match('kw', 'break')) return { type: 'Break', line: t.line };
 
-      // Contextual keyword: continue (only when not assigned or called)
       if (t.type === 'id' && t.value === 'continue') {
         const nxt = peek(1);
         const isNotStmt = nxt.type === 'op' && ['=', ',', '(', '.', ':', '[', ...COMPOUND_OPS].includes(nxt.value);
@@ -133,7 +193,6 @@ window.LuauQuest.Engine.Parser = (function () {
 
       const expr = parsePostfix();
 
-      // Multi-assignment: a, b = expr1, expr2
       if (match('op', ',')) {
         const targets = [expr, parsePostfix()];
         while (match('op', ',')) targets.push(parsePostfix());
@@ -162,46 +221,67 @@ window.LuauQuest.Engine.Parser = (function () {
       expect('op', '(');
       const params = includeSelf ? ['self'] : [];
       if (!match('op', ')')) {
-        if (match('op', '...')) params.push('...');
+        if (match('op', '...')) { params.push('...'); if (match('op', ':')) skipTypeAnnotation(); }
         else {
           params.push(expect('id').value);
+          if (match('op', ':')) skipTypeAnnotation();
           while (match('op', ',')) {
-            if (match('op', '...')) { params.push('...'); break; }
+            if (match('op', '...')) { params.push('...'); if (match('op', ':')) skipTypeAnnotation(); break; }
             params.push(expect('id').value);
+            if (match('op', ':')) skipTypeAnnotation();
           }
         }
         expect('op', ')');
       }
+      if (match('op', ':')) skipTypeAnnotation();
       const body = parseBlock(['end']);
       expect('kw', 'end', "ناقص 'end' لإغلاق الدالة");
       return { type: 'FuncExpr', params, body };
     }
 
+    // Operator precedence (Luau spec): or < and < cmp < .. (right) < +- < * / // % < unary (- not #) < ^ (right)
     const parseExpr = () => parseOr();
-    function parseOr() { let l = parseAnd(); while (match('kw', 'or')) l = { type: 'Binary', op: 'or', left: l, right: parseAnd() }; return l; }
-    function parseAnd() { let l = parseCmp(); while (match('kw', 'and')) l = { type: 'Binary', op: 'and', left: l, right: parseCmp() }; return l; }
-    function parseCmp() { let l = parseConcat(); while (peek().type === 'op' && ['==', '~=', '<', '>', '<=', '>='].includes(peek().value)) l = { type: 'Binary', op: next().value, left: l, right: parseConcat() }; return l; }
-    function parseConcat() { let l = parseAdd(); while (match('op', '..')) l = { type: 'Binary', op: '..', left: l, right: parseAdd() }; return l; }
-    function parseAdd() { let l = parseMul(); while (peek().type === 'op' && ['+', '-'].includes(peek().value)) l = { type: 'Binary', op: next().value, left: l, right: parseMul() }; return l; }
-    function parseMul() { let l = parseUnary(); while (peek().type === 'op' && ['*', '/', '//', '%', '^'].includes(peek().value)) l = { type: 'Binary', op: next().value, left: l, right: parseUnary() }; return l; }
+    function parseOr() { let l = parseAnd(); while (match('kw', 'or')) l = { type: 'Binary', op: 'or', left: l, right: parseAnd(), line: l.line }; return l; }
+    function parseAnd() { let l = parseCmp(); while (match('kw', 'and')) l = { type: 'Binary', op: 'and', left: l, right: parseCmp(), line: l.line }; return l; }
+    function parseCmp() { let l = parseConcat(); while (peek().type === 'op' && ['==', '~=', '<', '>', '<=', '>='].includes(peek().value)) { const op = next(); l = { type: 'Binary', op: op.value, left: l, right: parseConcat(), line: op.line }; } return l; }
+    function parseConcat() { let l = parseAdd(); if (match('op', '..')) l = { type: 'Binary', op: '..', left: l, right: parseConcat(), line: l.line }; return l; }
+    function parseAdd() { let l = parseMul(); while (peek().type === 'op' && ['+', '-'].includes(peek().value)) { const op = next(); l = { type: 'Binary', op: op.value, left: l, right: parseMul(), line: op.line }; } return l; }
+    function parseMul() { let l = parseUnary(); while (peek().type === 'op' && ['*', '/', '//', '%'].includes(peek().value)) { const op = next(); l = { type: 'Binary', op: op.value, left: l, right: parseUnary(), line: op.line }; } return l; }
     function parseUnary() {
-      if (match('kw', 'not')) return { type: 'Unary', op: 'not', arg: parseUnary() };
-      if (match('op', '-')) return { type: 'Unary', op: '-', arg: parseUnary() };
-      if (match('op', '#')) return { type: 'Unary', op: '#', arg: parseUnary() };
-      return parsePostfix();
+      const t = peek();
+      if (match('kw', 'not')) return { type: 'Unary', op: 'not', arg: parseUnary(), line: t.line };
+      if (match('op', '-')) return { type: 'Unary', op: '-', arg: parseUnary(), line: t.line };
+      if (match('op', '#')) return { type: 'Unary', op: '#', arg: parseUnary(), line: t.line };
+      return parsePow();
     }
+    function parsePow() {
+      let l = parsePostfix();
+      if (match('op', '^')) l = { type: 'Binary', op: '^', left: l, right: parseUnary(), line: l.line };
+      return l;
+    }
+
     function parsePostfix() {
       let expr = parsePrimary();
       while (true) {
-        if (match('op', '.')) expr = { type: 'Member', obj: expr, prop: expect('id').value };
-        else if (match('op', '[')) { const idx = parseExpr(); expect('op', ']'); expr = { type: 'Index', obj: expr, idx }; }
-        else if (match('op', ':')) { const method = expect('id').value; expr = { type: 'MethodCall', obj: expr, method, args: parseArgList() }; }
-        else if (peek().type === 'op' && peek().value === '(') expr = { type: 'Call', callee: expr, args: parseArgList() };
-        else break;
+        const t = peek();
+        if (match('op', '.')) expr = { type: 'Member', obj: expr, prop: expect('id').value, line: t.line };
+        else if (match('op', '[')) { const idx = parseExpr(); expect('op', ']'); expr = { type: 'Index', obj: expr, idx, line: t.line }; }
+        else if (match('op', ':')) {
+          const method = expect('id').value;
+          const args = parseCallArgs();
+          expr = { type: 'MethodCall', obj: expr, method, args, line: t.line };
+        } else if ((t.type === 'op' && (t.value === '(' || t.value === '{')) || t.type === 'string' || t.type === 'interp') {
+          expr = { type: 'Call', callee: expr, args: parseCallArgs(), line: t.line };
+        } else break;
       }
       return expr;
     }
-    function parseArgList() {
+
+    function parseCallArgs() {
+      const t = peek();
+      if (t.type === 'string') { next(); return [{ type: 'Literal', kind: 'string', value: t.value, quote: t.quote, line: t.line }]; }
+      if (t.type === 'interp') return [parsePrimary()];
+      if (t.type === 'op' && t.value === '{') return [parseTable()];
       expect('op', '(');
       const args = [];
       if (!match('op', ')')) {
@@ -211,48 +291,64 @@ window.LuauQuest.Engine.Parser = (function () {
       }
       return args;
     }
+
+    function parseTable() {
+      const start = expect('op', '{');
+      enterDepth();
+      const entries = []; let arrIdx = 1;
+      while (!match('op', '}')) {
+        if (match('op', '[')) { const kExpr = parseExpr(); expect('op', ']'); expect('op', '='); entries.push({ keyExpr: kExpr, val: parseExpr() }); }
+        else if (peek().type === 'id' && peek(1).type === 'op' && peek(1).value === '=') { const k = next().value; next(); entries.push({ key: k, val: parseExpr() }); }
+        else entries.push({ key: arrIdx++, val: parseExpr() });
+        match('op', ',') || match('op', ';');
+      }
+      leaveDepth();
+      return { type: 'Table', entries, line: start.line };
+    }
+
     function parsePrimary() {
       const t = peek();
-      if (match('number')) return { type: 'Literal', kind: 'number', value: t.value, raw: t.raw };
-      if (match('string')) return { type: 'Literal', kind: 'string', value: t.value, quote: t.quote };
-      if (match('kw', 'true')) return { type: 'Literal', kind: 'boolean', value: true };
-      if (match('kw', 'false')) return { type: 'Literal', kind: 'boolean', value: false };
-      if (match('kw', 'nil')) return { type: 'Literal', kind: 'nil', value: null };
+      if (match('number')) return { type: 'Literal', kind: 'number', value: t.value, raw: t.raw, line: t.line };
+      if (match('string')) return { type: 'Literal', kind: 'string', value: t.value, quote: t.quote, line: t.line };
+      if (match('interp')) {
+        const compiled = t.parts.map(pt => {
+          if (pt.kind === 'text') return { kind: 'text', value: pt.value };
+          return { kind: 'expr', ast: parseExpression(pt.code) };
+        });
+        return { type: 'Interp', parts: compiled, line: t.line };
+      }
+      if (match('kw', 'true')) return { type: 'Literal', kind: 'boolean', value: true, line: t.line };
+      if (match('kw', 'false')) return { type: 'Literal', kind: 'boolean', value: false, line: t.line };
+      if (match('kw', 'nil')) return { type: 'Literal', kind: 'nil', value: null, line: t.line };
       if (match('op', '...')) return { type: 'VarArgs', line: t.line };
       if (match('kw', 'function')) return parseFuncBody(false);
-      // Luau if-then-else expression
       if (match('kw', 'if')) {
         enterDepth();
         const branches = [];
         const cond = parseExpr();
         expect('kw', 'then');
         branches.push({ cond, expr: parseExpr() });
-        while (match('kw', 'elseif')) {
-          const c = parseExpr(); expect('kw', 'then');
-          branches.push({ cond: c, expr: parseExpr() });
-        }
+        while (match('kw', 'elseif')) { const c = parseExpr(); expect('kw', 'then'); branches.push({ cond: c, expr: parseExpr() }); }
         expect('kw', 'else');
         const elseExpr = parseExpr();
         leaveDepth();
-        return { type: 'IfExpr', branches, elseExpr };
+        return { type: 'IfExpr', branches, elseExpr, line: t.line };
       }
       if (match('id')) return { type: 'Var', name: t.value, line: t.line };
       if (match('op', '(')) { enterDepth(); const e = parseExpr(); expect('op', ')'); leaveDepth(); return e; }
-      if (match('op', '{')) {
-        enterDepth();
-        const entries = []; let arrIdx = 1;
-        while (!match('op', '}')) {
-          if (match('op', '[')) { const kExpr = parseExpr(); expect('op', ']'); expect('op', '='); entries.push({ keyExpr: kExpr, val: parseExpr() }); }
-          else if (peek().type === 'id' && peek(1).type === 'op' && peek(1).value === '=') { const k = next().value; next(); entries.push({ key: k, val: parseExpr() }); }
-          else entries.push({ key: arrIdx++, val: parseExpr() });
-          match('op', ',') || match('op', ';');
-        }
-        leaveDepth();
-        return { type: 'Table', entries };
-      }
+      if (peek().type === 'op' && peek().value === '{') return parseTable();
       throw new Error(`Line ${t.line}: تعبير غير متوقع بالقرب من '${t.value}'.`);
     }
+
     return parseBlock([]);
   }
-  return { parse };
+
+  function parseExpression(src) {
+    const tokens = window.LuauQuest.Engine.Lexer.tokenize('return ' + src);
+    const ast = parse(tokens);
+    if (ast[0] && ast[0].type === 'Return' && ast[0].values.length) return ast[0].values[0];
+    return { type: 'Literal', kind: 'string', value: '' };
+  }
+
+  return { parse, parseExpression };
 })();

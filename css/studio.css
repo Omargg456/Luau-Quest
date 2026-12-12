@@ -164,3 +164,30 @@
 .gui-btn:active { transform: scale(0.98); }
 .gui-textbox { padding: 7px 10px; border: 1px solid rgba(148,163,184,0.35); border-radius: 6px; font-size: 0.84rem; outline: none; width: 100%; }
 .gui-textbox:focus { border-color: var(--accent); }
+
+/* v6.0 POLISH: SNIPPETS, LIVE SYNTAX BADGE, CONSOLE BAR, KEY PICKER, TOUCH UX */
+.syntax-badge { font-family: var(--font-code); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; }
+.syntax-badge.ok { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.35); }
+.syntax-badge.err { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.45); cursor: help; }
+
+.snippet-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 6px 10px; background: #0c1326; border-bottom: 1px solid #1b2745; }
+.snippet-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; margin-left: 4px; }
+.snippet-chip { background: #131c36; color: #a5b4fc; border: 1px solid #26355c; border-radius: 6px; padding: 3px 8px; font-family: var(--font-code); font-size: 0.73rem; cursor: pointer; transition: 0.14s; direction: ltr; }
+.snippet-chip:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.key-trigger-group { display: inline-flex; align-items: center; gap: 4px; }
+.key-select { background: #0b1122; color: #e2e8f0; border: 1px solid var(--border); border-radius: 7px; padding: 4px 6px; font-family: var(--font-code); font-size: 0.76rem; cursor: pointer; }
+
+.console-panel { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #050812; }
+.console-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 10px; background: #10172b; border-bottom: 1px solid var(--border); }
+.console-filters { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.console-title { font-family: var(--font-code); font-size: 0.76rem; font-weight: 800; color: #c7d2fe; margin-left: 6px; }
+.cf-btn { background: #0a1020; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; font-size: 0.71rem; font-family: inherit; font-weight: 700; cursor: pointer; }
+.cf-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.console-panel .console-box { margin-top: 0; border: none; border-radius: 0; }
+
+@media (hover: none), (max-width: 900px) {
+  .tree-row { min-height: 34px; padding: 6px; }
+  .tree-act-btn { height: 26px; padding: 0 7px; font-size: 0.78rem; }
+  .prop-row { padding: 6px 10px; }
+}

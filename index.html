@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
-  <title>Luau Quest v5.0 | منصة تعلّم برمجة روبلوكس التفاعلية</title>
+  <title>Luau Quest v6.1 | منصة تعلّم برمجة روبلوكس التفاعلية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
@@ -17,7 +17,7 @@
     <div class="brand">
       <div class="brand-icon">⚡</div>
       <div>
-        <h1>Luau Quest <span class="ver-tag">v5.0 🔒</span></h1>
+        <h1>Luau Quest <span class="ver-tag">v6.1 🔒</span></h1>
         <span class="brand-sub">بيئة تعلّم ومحاكي روبلوكس (Client / Server / Modules / Remotes)</span>
       </div>
     </div>
@@ -40,14 +40,15 @@
     <section id="view-roadmap" class="view active">
       <div class="hero-card">
         <div>
-          <span class="badge badge-accent">الإصدار 5.0 — آمن وجاهز لـ GitHub Pages</span>
+          <span class="badge badge-accent">الإصدار 6.1 — مسار المبتدئين مكتمل بالكامل (18 / 18 درس)</span>
           <h2>خريطة تعلّم برمجة روبلوكس (Luau)</h2>
           <p>ادرس الشرح المنظّم، حل الكويزات المتنوعة، واكسر بوابات الـ Roadblock بمشاريع أحادية أو متعددة السكريبتات (Server / Local / Module + RemoteEvents).</p>
         </div>
         <div class="progress-ring-box">
           <div class="progress-bar-wrap">
-            <div class="progress-bar-label"><span>تقدّمك في السلسلة</span><span id="hero-progress-text">0 / 4 دروس</span></div>
+            <div class="progress-bar-label"><span>تقدّمك في السلسلة</span><span id="hero-progress-text">0 / 18 درس</span></div>
             <div class="progress-track"><div id="hero-progress-fill" class="progress-fill" style="width: 0%"></div></div>
+            <div class="btn-row" style="margin-top:12px"><button type="button" id="hero-continue-btn" class="btn btn-primary btn-sm hidden">▶ أكمل التعلم</button></div>
           </div>
         </div>
       </div>
@@ -129,7 +130,7 @@
         </div>
         <hr class="divider" />
         <div class="sync-block">
-          <h4>🔒 حالة الأمان في هذا الإصدار (v5.0)</h4>
+          <h4>🔒 حالة الأمان في هذا الإصدار (v6.1)</h4>
           <p class="muted">• لا توجد اتصالات شبكية خارجية (CSP: <code>connect-src 'none'</code>).<br>• محرك Luau معزول ضد Prototype Pollution وحلقات التجميد.<br>• إضافة الدروس تتم عبر تحديث ملف <code>index.html</code> على GitHub لضمان الأمان والثبات على كل أجهزتك.</p>
         </div>
       </div>
@@ -153,6 +154,7 @@
   <script src="js/engine/runtime.js"></script>
 
   <!-- UI Components -->
+  <script src="js/ui/dialogs.js"></script>
   <script src="js/ui/editor.js"></script>
   <script src="js/ui/explorer-catalog.js"></script>
   <script src="js/ui/explorer-tree.js"></script>
@@ -169,6 +171,20 @@
   <script src="js/data/lesson02.js"></script>
   <script src="js/data/lesson03.js"></script>
   <script src="js/data/lesson04.js"></script>
+  <script src="js/data/lesson05.js"></script>
+  <script src="js/data/lesson06.js"></script>
+  <script src="js/data/lesson07.js"></script>
+  <script src="js/data/lesson08.js"></script>
+  <script src="js/data/lesson09.js"></script>
+  <script src="js/data/lesson10.js"></script>
+  <script src="js/data/lesson11.js"></script>
+  <script src="js/data/lesson12.js"></script>
+  <script src="js/data/lesson13.js"></script>
+  <script src="js/data/lesson14.js"></script>
+  <script src="js/data/lesson15.js"></script>
+  <script src="js/data/lesson16.js"></script>
+  <script src="js/data/lesson17.js"></script>
+  <script src="js/data/lesson18.js"></script>
   <script src="js/data/roadblock01.js"></script>
   <script src="js/data/roadblock02.js"></script>
 

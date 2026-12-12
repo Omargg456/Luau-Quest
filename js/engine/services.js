@@ -154,6 +154,7 @@ window.LuauQuest.Engine.RobloxAPI = (function () {
       assertSafeKey(n);
       if (!stores[n]) stores[n] = createSafeMap();
       return {
+        _isInstance: true, ClassName: 'GlobalDataStore', Name: String(n),
         GetAsync: (k) => { assertSafeKey(k); return stores[n][k] !== undefined ? stores[n][k] : null; },
         SetAsync: (k, v) => { assertSafeKey(k); stores[n][k] = v; return true; },
         UpdateAsync: (k, fn) => { assertSafeKey(k); const nv = fn(stores[n][k] ?? null); stores[n][k] = nv; return nv; },

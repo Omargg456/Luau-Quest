@@ -94,8 +94,12 @@ window.LuauQuest.RoadblockArena = (function () {
         ideCol.innerHTML = `<h4 style="margin-bottom:4px">محرر Luau التفاعلي</h4>`; ideCol.append(editor.el, fb, consoleBox, resultsBox);
       }
       brief.querySelector('#rb-hint-btn').onclick = () => brief.querySelector('#rb-hint-box').classList.toggle('hidden');
-      brief.querySelector('#rb-ref-btn').onclick = () => {
-        if (!(Storage.load().roadblockMedals[rbId] || []).includes(proj.tier) && !confirm('لم تحل المشروع بعد! هل تريد كشف الحل المرجعي؟')) return;
+      brief.querySelector('#rb-ref-btn').onclick = async () => {
+        const solvedNow = (Storage.load().roadblockMedals[rbId] || []).includes(proj.tier);
+        if (!solvedNow) {
+          const ok = await window.LuauQuest.Dialogs.confirm('كشف الحل المرجعي', 'لم تحل المشروع بعد! هل تريد حقاً كشف الحل المرجعي؟');
+          if (!ok) return;
+        }
         brief.querySelector('#rb-ref-box').classList.toggle('hidden');
       };
       grid.append(brief, ideCol); ws.appendChild(grid);

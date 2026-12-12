@@ -1,19 +1,19 @@
-# Luau Quest v5.0 — منصة تعلّم ومحاكي روبلوكس التفاعلي الشامل
+# Luau Quest v6.1 — مسار المبتدئين مكتمل بالكامل (18 / 18 درس)
 
-## أبرز ترقيات الإصدار الرئيسي v5.0
-- **شجرة `Explorer` متكاملة (13 خدمة + تداخل لا نهائي):** طيّ وفتح، بحث فوري، قائمة إضافة ذكية `+` حسب السياق، إعادة تسمية متسلسلة، تكرار، وحذف.
-- **نافذة `Properties` تفاعلية ومصنّفة:** تعديل مباشر (`Checkbox`, منزلقات، منتقي ألوان `Color3` و `BrickColor`, `Material`, `Vector3`, `Script.Enabled`).
-- **محرك `Luau` متكامل:** `repeat..until`, `continue`, التعيين المتعدد، `Metatables`، `Coroutines`، `Vector3`, `CFrame`, `UDim2`, `Color3`, `Random`, `Enum`, وتوسيع كامل لمكتبات `string`, `table`, `math`.
-- **خدمات روبلوكس v2:** `Character / Humanoid`، `TweenService`، `UserInputService`، `ContextActionService`، `RunService`، `Workspace:Raycast()`، `Lighting`، `SoundService`، `BadgeService`، `TeleportService`، `Debris`، و `HttpService` المحلي.
-- **المعاينة الحية (`Live Viewport & GUI Preview`):** معاينة العالم (`Stage` + إضاءة ديناميكية + HUD اللاعب) ومعاينة الواجهات التفاعلية (`ScreenGui`, `Frame`, `TextButton`, `TextBox`, `UICorner`, `UIListLayout`, `RichText`).
-- **الخريطة بـ 3 مسارات:** 🟢 المبتدئين (`Beginner`) / 🎨 الواجهات (`GUI`) / 🔴 المتقدمين (`Advanced`) مع التبديل بين **عرض الخريطة** و**المسار العمودي**.
+منصة تفاعلية لتعلّم برمجة روبلوكس (`Luau`) مع محاكي **Mini Roblox Studio** مدمج (Explorer بـ 13 خدمة، Properties حية، محرر كود ذكي، معاينة عالم وواجهات، وبوابات Roadblock).
 
-## طريقة التحديث على GitHub Codespaces
-لأن `v5.0` إصدار رئيسي قسّم `roblox-api.js` إلى `instances.js` و `services.js`، نفّذ الأوامر التالية في Terminal:
+## ما الجديد في الإصدار `v6.1`؟
+* **اكتمال مسار المبتدئين بالكامل (18 / 18 درساً):** جميع الحلقات الـ 18 من سلسلة **BrawlDev Beginner Roblox Scripting** مبنية ومراجَعة 1:1 مع الفيديوهات الأصلية بالتوقيتات الزمنية، أمثلة الكود، الأدوات، والكويزات التفاعلية (`predict`, `debug`, `fill`, `order`, `code`).
+* **82 أداة برمجية** تفتح تلقائياً داخل صندوق الأدوات (`My Toolbox`) مع إتمام الدروس.
+* **بوابة التحدي #1 (`Roadblock #1`)** + **بوابة التحدي #2 (`Roadblock #2`)** جاهزتان بالكامل.
+* **أمان كامل (`v6.1`):** سياسة CSP صارمة (`connect-src 'none'`)، حفظ محلي مع Export/Import بصيغة JSON، وعزل لمحرك `Luau`.
+
+## خطوات الرفع على GitHub Codespaces
+ارفع الملف `luau-quest-v6.1-beginner-complete.zip` في جذر الـ Codespace ثم نفّذ:
 ```bash
-unzip -o luau-quest-v5.0-full.zip
-rm -f luau-quest-v5.0-full.zip js/engine/roblox-api.js
+unzip -o luau-quest-v6.1-beginner-complete.zip
+rm -f luau-quest-v6.1-beginner-complete.zip
 git add .
-git commit -m "Release Luau Quest v5.0 (Full Studio Lab & 3-Track Platform)"
+git commit -m "Release Luau Quest v6.1: Complete Beginner Track (18/18 Lessons)"
 git push
 ```

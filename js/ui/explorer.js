@@ -1,18 +1,26 @@
 'use strict';
 window.LuauQuest = window.LuauQuest || {};
 
-/* ==================== 7C. UI: STUDIO WORKSPACE SHELL (v5.0) ==================== */
+/* ==================== 7C. UI: STUDIO WORKSPACE SHELL (v6.0) ==================== */
 window.LuauQuest.StudioWorkspace = (function () {
-  const { escapeHtml } = window.LuauQuest.Security;
+  const { escapeHtml, safeCopyText } = window.LuauQuest.Security;
   const Cat = window.LuauQuest.ExplorerCatalog;
   const ALLOWED_CTX = new Set(['Server', 'Client', 'Module', 'Remote', 'Event']);
 
-  function renderLogs(consoleBox, logs) {
-    if (!logs || !logs.length) {
-      consoleBox.innerHTML = '<div class="sys-line">[تم التشغيل بدون مخرجات print]</div>';
+  function renderLogs(consoleBox, logs, filter = 'all') {
+    const filtered = (logs || []).filter(e => {
+      if (filter === 'all') return true;
+      if (filter === 'out') return e.level === 'out';
+      if (filter === 'error') return e.level === 'error' || e.level === 'warn';
+      if (filter === 'remote') return e.ctx === 'Remote';
+      if (filter === 'event') return e.ctx === 'Event';
+      return true;
+    });
+    if (!filtered.length) {
+      consoleBox.innerHTML = `<div class="sys-line">${logs && logs.length ? '[لا توجد رسائل مطابقة لهذا الفلتر]' : '[تم التشغيل بدون مخرجات print]'}</div>`;
       return;
     }
-    consoleBox.innerHTML = logs.map(e => {
+    consoleBox.innerHTML = filtered.map(e => {
       const cls = e.level === 'error' ? 'err-line' : e.level === 'warn' ? 'warn-line' : e.level === 'sys' ? 'sys-line' : 'out-line';
       const ctxSafe = ALLOWED_CTX.has(e.ctx) ? e.ctx : 'Event';
       const pfx = e.level === 'error' ? '! ' : e.level === 'warn' ? '⚠ ' : '';
@@ -32,6 +40,7 @@ window.LuauQuest.StudioWorkspace = (function () {
     let activeScriptIdx = Math.max(0, nodes.findIndex(n => Cat.SCRIPT_CLASSES.includes(n.className)));
     let selectedPath = nodes[activeScriptIdx] ? Cat.getNodePath(nodes[activeScriptIdx]) : 'Workspace';
     let lastSession = null;
+    let logFilter = 'all';
     const serviceProps = { Lighting: window.LuauQuest.Engine.RobloxAPI.getDefaultProps('Lighting') };
 
     container.innerHTML = '';
@@ -46,14 +55,16 @@ window.LuauQuest.StudioWorkspace = (function () {
     tabsWrap.innerHTML = `
       <div class="ide-toolbar">
         <div class="ide-tabs" id="studio-tabs"></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" id="reset-file-btn" class="btn btn-warning btn-sm">↺ إعادة هذا الملف</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <span id="studio-syntax-badge" class="syntax-badge ok">✓ Luau صالح</span>
+          <button type="button" id="reset-file-btn" class="btn btn-warning btn-sm">↺ إعادة الملف</button>
           <button type="button" id="reset-all-btn" class="btn btn-outline btn-sm">↺ إعادة المشروع</button>
         </div>
       </div>
+      <div id="studio-snippet-host"></div>
       <div class="ide-body">
         <div class="ide-gutter" id="studio-gutter">1</div>
-        <textarea class="ide-textarea" id="studio-ta" spellcheck="false" style="min-height:240px"></textarea>
+        <textarea class="ide-textarea" id="studio-ta" spellcheck="false" autocomplete="off" autocapitalize="off" style="min-height:240px"></textarea>
       </div>
     `;
 
@@ -70,32 +81,79 @@ window.LuauQuest.StudioWorkspace = (function () {
     const triggerBar = document.createElement('div');
     triggerBar.className = `event-trigger-bar ${showTriggers ? '' : 'hidden'}`;
     triggerBar.innerHTML = `
-      <span class="muted" style="font-weight:700">⚡ محاكاة الإيفنتات (بعد التشغيل):</span>
-      <button type="button" class="btn btn-outline btn-sm" data-trig="touch">🧱 لمس Part (.Touched)</button>
-      <button type="button" class="btn btn-outline btn-sm" data-trig="player">👤 دخول لاعب (PlayerAdded)</button>
+      <span class="muted" style="font-weight:700">⚡ محاكاة الإيفنتات:</span>
+      <button type="button" class="btn btn-outline btn-sm" data-trig="touch">🧱 لمس Part</button>
+      <button type="button" class="btn btn-outline btn-sm" data-trig="player">👤 دخول لاعب</button>
       <button type="button" class="btn btn-outline btn-sm" data-trig="click">🔘 ضغط زر UI</button>
-      <button type="button" class="btn btn-outline btn-sm" data-trig="key">⌨️ ضغط مفتاح (Key E)</button>
+      <span class="key-trigger-group">
+        <select id="studio-key-select" class="key-select" title="اختر المفتاح">
+          <option value="E">E</option><option value="Space">Space</option><option value="F">F</option>
+          <option value="Q">Q</option><option value="R">R</option><option value="W">W</option>
+          <option value="A">A</option><option value="S">S</option><option value="D">D</option>
+        </select>
+        <button type="button" class="btn btn-outline btn-sm" data-trig="key">⌨️ ضغط مفتاح</button>
+      </span>
       <button type="button" class="btn btn-outline btn-sm" data-trig="step">⏱️ فريم (RunService)</button>
     `;
 
-    const consoleBox = document.createElement('div'); consoleBox.className = 'console-box';
-    consoleBox.innerHTML = '<div style="color:#64748b">Roblox Studio Output — اضغط تشغيل لبدء محاكاة السيرفر والعميل...</div>';
+    const consolePanel = document.createElement('div'); consolePanel.className = 'console-panel';
+    consolePanel.innerHTML = `
+      <div class="console-head">
+        <div class="console-filters">
+          <span class="console-title">📟 Output</span>
+          <button type="button" class="cf-btn active" data-cf="all">الكل</button>
+          <button type="button" class="cf-btn" data-cf="out">print</button>
+          <button type="button" class="cf-btn" data-cf="error">أخطاء</button>
+          <button type="button" class="cf-btn" data-cf="remote">Remotes</button>
+          <button type="button" class="cf-btn" data-cf="event">Events</button>
+        </div>
+        <div class="exp-head-actions">
+          <button type="button" id="console-copy-btn" class="exp-mini-btn">📋 نسخ</button>
+          <button type="button" id="console-clear-btn" class="exp-mini-btn">🧹 مسح</button>
+        </div>
+      </div>
+      <div class="console-box" id="studio-console">
+        <div style="color:#64748b">Roblox Studio Output — اضغط تشغيل لبدء محاكاة السيرفر والعميل...</div>
+      </div>
+    `;
+    const consoleBox = consolePanel.querySelector('#studio-console');
 
     const vpHost = document.createElement('div');
-    mainCol.append(tabsWrap, actionRow, triggerBar, vpHost, consoleBox);
+    mainCol.append(tabsWrap, actionRow, triggerBar, vpHost, consolePanel);
     shell.append(sidebar, mainCol);
     container.appendChild(shell);
 
     const tabsEl = tabsWrap.querySelector('#studio-tabs');
     const gutter = tabsWrap.querySelector('#studio-gutter');
     const ta = tabsWrap.querySelector('#studio-ta');
+    const synBadge = tabsWrap.querySelector('#studio-syntax-badge');
+    const keySel = triggerBar.querySelector('#studio-key-select');
 
+    let synTimer = null;
     function notifyChange() { if (onChange) onChange(nodes); }
     function updateGutter() {
       const c = Math.max(1, ta.value.split('\n').length);
       let s = ''; for (let i = 1; i <= c; i++) s += i + (i < c ? '\n' : '');
       gutter.textContent = s;
     }
+    function refreshSyntax() {
+      const item = nodes[activeScriptIdx];
+      if (!item || !Cat.SCRIPT_CLASSES.includes(item.className)) {
+        synBadge.className = 'syntax-badge ok'; synBadge.textContent = '—'; synBadge.title = ''; return;
+      }
+      window.LuauQuest.Editor.updateSyntaxBadge(synBadge, ta.value);
+    }
+    function handleCodeEdit() {
+      updateGutter();
+      if (nodes[activeScriptIdx] && Cat.SCRIPT_CLASSES.includes(nodes[activeScriptIdx].className)) {
+        nodes[activeScriptIdx].source = ta.value; notifyChange();
+      }
+      clearTimeout(synTimer);
+      synTimer = setTimeout(refreshSyntax, 260);
+    }
+
+    tabsWrap.querySelector('#studio-snippet-host').appendChild(window.LuauQuest.Editor.buildSnippetBar(ta, handleCodeEdit));
+
     function ensureValidActiveScript() {
       if (nodes[activeScriptIdx] && Cat.SCRIPT_CLASSES.includes(nodes[activeScriptIdx].className)) return;
       activeScriptIdx = nodes.findIndex(n => Cat.SCRIPT_CLASSES.includes(n.className));
@@ -105,7 +163,7 @@ window.LuauQuest.StudioWorkspace = (function () {
       const item = nodes[activeScriptIdx];
       if (item && Cat.SCRIPT_CLASSES.includes(item.className)) { ta.disabled = false; ta.value = item.source || ''; }
       else { ta.disabled = true; ta.value = '-- اختر Script أو LocalScript أو ModuleScript من الـ Explorer للتعديل'; }
-      updateGutter();
+      updateGutter(); refreshSyntax();
     }
     function drawTabs() {
       tabsEl.innerHTML = '';
@@ -117,7 +175,7 @@ window.LuauQuest.StudioWorkspace = (function () {
         b.className = `ide-tab ${idx === activeScriptIdx ? 'active' : ''} ${disabled ? 'tab-disabled' : ''}`;
         b.title = Cat.getNodePath(n) + (disabled ? ' (Disabled)' : '');
         b.textContent = `${Cat.ICONS[n.className] || '📄'} ${n.name}${disabled ? ' ⏸' : ''}`;
-        b.onclick = () => { activeScriptIdx = idx; selectedPath = Cat.getNodePath(n); drawTabs(); treeUI.render(); loadActive(); propsUI.render(); };
+        b.onclick = () => { activeScriptIdx = idx; selectedPath = Cat.getNodePath(n); drawTabs(); treeUI.render(); loadActive(); propsUI.render(); vpUI.render(); };
         tabsEl.appendChild(b);
       });
     }
@@ -149,7 +207,7 @@ window.LuauQuest.StudioWorkspace = (function () {
           { Name: live.Name, ClassName: live.ClassName, Parent: live.Parent ? live.Parent.Name : 'game' },
           RAPI.extractProps(live)
         );
-        const editable = selectedPath === 'Lighting' || live.ClassName === 'IntValue' || live.ClassName === 'NumberValue' || live.ClassName === 'StringValue' || live.ClassName === 'BoolValue';
+        const editable = selectedPath === 'Lighting' || ['IntValue', 'NumberValue', 'StringValue', 'BoolValue', 'Humanoid'].includes(live.ClassName);
         return { title: `${live.Name} (${live.ClassName})`, nodeIdx: -1, spec: null, live, editable, props, serviceKey: serviceProps[selectedPath] ? selectedPath : null };
       }
       const svcDef = serviceProps[selectedPath] || {};
@@ -167,7 +225,7 @@ window.LuauQuest.StudioWorkspace = (function () {
         const clean = Cat.sanitizeObjectName(rawName);
         if (!clean || !Cat.renameNodeCascade(nodes, idx, clean)) return false;
         selectedPath = Cat.getNodePath(nodes[idx]);
-        drawTabs(); treeUI.render(); propsUI.render(); notifyChange();
+        drawTabs(); treeUI.render(); propsUI.render(); vpUI.render(); notifyChange();
         return true;
       },
       onPropertyChange: (ctx, key, val) => {
@@ -206,7 +264,7 @@ window.LuauQuest.StudioWorkspace = (function () {
         selectedPath = ev.path || 'Workspace';
         if ((ev.type === 'insert' || ev.type === 'duplicate') && Cat.SCRIPT_CLASSES.includes(ev.className)) activeScriptIdx = ev.nodeIdx;
         ensureValidActiveScript();
-        drawTabs(); treeUI.render(); loadActive(); propsUI.render(); vpUI.autoSelectTab(); vpUI.render(); notifyChange();
+        drawTabs(); treeUI.render(); loadActive(); propsUI.render(); vpUI.autoSelectTab(); notifyChange();
       }
     });
 
@@ -225,14 +283,14 @@ window.LuauQuest.StudioWorkspace = (function () {
         const part = lastSession.services.Workspace.FindFirstChild(partName, true);
         if (mode === 'click' && part) {
           const cd = part.FindFirstChildOfClass && part.FindFirstChildOfClass('ClickDetector');
-          if (cd && cd.MouseClick) { cd.MouseClick._fire(lastSession.mockPlayer); }
+          if (cd && cd.MouseClick) cd.MouseClick._fire(lastSession.mockPlayer);
         } else if (mode === 'prompt' && part) {
           const pp = part.FindFirstChildOfClass && part.FindFirstChildOfClass('ProximityPrompt');
-          if (pp && pp.Triggered) { pp.Triggered._fire(lastSession.mockPlayer); }
+          if (pp && pp.Triggered) pp.Triggered._fire(lastSession.mockPlayer);
         } else {
           lastSession.triggerPartTouched(partName);
         }
-        renderLogs(consoleBox, lastSession.logs); treeUI.render(); propsUI.render(); vpUI.render();
+        renderLogs(consoleBox, lastSession.logs, logFilter); treeUI.render(); propsUI.render(); vpUI.render();
       },
       onGuiAction: (action, item, textVal, enterPressed) => {
         if (!lastSession && action !== 'input') runSimulation();
@@ -252,27 +310,14 @@ window.LuauQuest.StudioWorkspace = (function () {
             if (live.FocusLost) live.FocusLost._fire(Boolean(enterPressed));
           }
         }
-        if (lastSession) renderLogs(consoleBox, lastSession.logs);
+        if (lastSession) renderLogs(consoleBox, lastSession.logs, logFilter);
         treeUI.render(); propsUI.render(); vpUI.render();
       }
     }) : { render: () => {}, autoSelectTab: () => {} };
 
-    ta.addEventListener('input', () => {
-      updateGutter();
-      if (nodes[activeScriptIdx] && Cat.SCRIPT_CLASSES.includes(nodes[activeScriptIdx].className)) {
-        nodes[activeScriptIdx].source = ta.value; notifyChange();
-      }
-    });
+    ta.addEventListener('input', handleCodeEdit);
     ta.addEventListener('scroll', () => { gutter.scrollTop = ta.scrollTop; });
-    ta.addEventListener('keydown', (e) => {
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        const s = ta.selectionStart, en = ta.selectionEnd;
-        ta.value = ta.value.substring(0, s) + '  ' + ta.value.substring(en);
-        ta.selectionStart = ta.selectionEnd = s + 2;
-        ta.dispatchEvent(new Event('input'));
-      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runSimulation(); }
-    });
+    window.LuauQuest.Editor.attachCodeAssist(ta, handleCodeEdit, () => runSimulation());
 
     tabsWrap.querySelector('#reset-file-btn').onclick = () => {
       const cur = nodes[activeScriptIdx]; if (!cur) return;
@@ -289,10 +334,26 @@ window.LuauQuest.StudioWorkspace = (function () {
       notifyChange();
     };
 
+    consolePanel.querySelectorAll('.cf-btn').forEach(b => {
+      b.onclick = () => {
+        logFilter = b.dataset.cf;
+        consolePanel.querySelectorAll('.cf-btn').forEach(x => x.classList.toggle('active', x === b));
+        if (lastSession) renderLogs(consoleBox, lastSession.logs, logFilter);
+      };
+    });
+    consolePanel.querySelector('#console-clear-btn').onclick = () => {
+      if (lastSession) lastSession.logs.length = 0;
+      consoleBox.innerHTML = '<div class="sys-line">🧹 تم مسح نافذة Output.</div>';
+    };
+    consolePanel.querySelector('#console-copy-btn').onclick = () => {
+      const txt = lastSession && lastSession.logs.length ? lastSession.logs.map(l => `[${l.ctx}] ${l.msg}`).join('\n') : consoleBox.textContent;
+      safeCopyText(txt);
+    };
+
     function runSimulation() {
       const res = window.LuauQuest.Engine.Runtime.runProject(nodes);
       Object.entries(serviceProps.Lighting || {}).forEach(([k, v]) => { res.services.Lighting[k] = v; });
-      lastSession = res; renderLogs(consoleBox, res.logs); treeUI.render(); propsUI.render(); vpUI.render();
+      lastSession = res; renderLogs(consoleBox, res.logs, logFilter); treeUI.render(); propsUI.render(); vpUI.render();
       if (onRunComplete) onRunComplete(res, nodes);
       return res;
     }
@@ -305,9 +366,9 @@ window.LuauQuest.StudioWorkspace = (function () {
         if (t === 'touch') lastSession.triggerPartTouched();
         else if (t === 'player') lastSession.triggerPlayerAdded('Guest_' + Math.floor(Math.random() * 90 + 10));
         else if (t === 'click') lastSession.triggerButtonClick();
-        else if (t === 'key') lastSession.triggerKeyPress('E');
+        else if (t === 'key') lastSession.triggerKeyPress(keySel ? keySel.value : 'E');
         else if (t === 'step') lastSession.triggerFrameStep(0.016);
-        renderLogs(consoleBox, lastSession.logs); treeUI.render(); propsUI.render(); vpUI.render();
+        renderLogs(consoleBox, lastSession.logs, logFilter); treeUI.render(); propsUI.render(); vpUI.render();
       };
     });
 
