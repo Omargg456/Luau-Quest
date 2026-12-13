@@ -11,45 +11,45 @@ window.LuauQuest.Lessons['gui-13'] = {
   sections: [
     {
       heading: '1. لماذا نحتاج `UI Layouts`؟ و `UIGridLayout` (الشبكة التلقائية) (00:00 – 03:12)',
-      body: `إذا كنت تبني حقيبة (`Inventory`) أو متجراً (`Shop`) وتكرّر الأزرار يدوياً داخل `Frame`، ستواجه مشكلتين: صعوبة حساب المسافات بدقة، وعدم إمكانية ترتيب العناصر الجديدة المضافة **أثناء اللعب**!
+      body: `إذا كنت تبني حقيبة (\`Inventory\`) أو متجراً (\`Shop\`) وتكرّر الأزرار يدوياً داخل \`Frame\`، ستواجه مشكلتين: صعوبة حساب المسافات بدقة، وعدم إمكانية ترتيب العناصر الجديدة المضافة **أثناء اللعب**!
 الحل هو إضافة **\`UIGridLayout\`** داخل الـ \`Frame\`:
 - بمجرد تكرار أو إضافة أزرار داخل \`Frame\`، ==يرتّبها روبلوكس تلقائياً في صفوف وأعمدة منتظمة== من اليسار لليمين ثم ينزل للسطر التالي.
 - **أهم خصائص \`UIGridLayout\`:**
   - **\`CellPadding\`:** المسافة الفاصلة بين كل خانة وأخرى (مثلاً \`UDim2.fromScale(0.05, 0.05)\`).
   - **\`CellSize\`:** حجم كل خانة داخل الشبكة.
-  - **\`FillDirection\`:** اتجاه الملء (`Horizontal` أفقي افتراضياً، أو `Vertical` عمودي).
-  - **\`StartCorner\`:** زاوية البداية (`TopLeft` افتراضياً، أو `TopRight` للبدء من اليمين لليسار — ممتاز للواجهات العربية!).`,
+  - **\`FillDirection\`:** اتجاه الملء (\`Horizontal\` أفقي افتراضياً، أو \`Vertical\` عمودي).
+  - **\`StartCorner\`:** زاوية البداية (\`TopLeft\` افتراضياً، أو \`TopRight\` للبدء من اليمين لليسار — ممتاز للواجهات العربية!).`,
       code: `local grid = Instance.new("UIGridLayout")
 grid.CellPadding = UDim2.fromScale(0.05, 0.05)
 grid.FillDirection = Enum.FillDirection.Horizontal
 grid.Parent = frame`,
-      gameUse: `\`UIGridLayout\` هي الأداة الأولى لبناء حقائب اللاعبين (`Inventory`), متاجر الأسلحة والحيوانات الأليفة (`Pet Shop`), وشاشات اختيار الشخصيات.`
+      gameUse: `\`UIGridLayout\` هي الأداة الأولى لبناء حقائب اللاعبين (\`Inventory\`), متاجر الأسلحة والحيوانات الأليفة (\`Pet Shop\`), وشاشات اختيار الشخصيات.`
     },
     {
       heading: '2. `UIListLayout` — القوائم المرنة و `Wraps` و `HorizontalFlex` (03:13 – 05:04)',
       body: `إذا أردت عرض العناصر كـ **قائمة** (عمودية أو أفقية) مع الحفاظ على حجم كل عنصر بشكل مستقل، نستخدم **\`UIListLayout\`**:
-- **\`Padding\` (`UDim`):** المسافة الفاصلة بين كل عنصر والذي يليه (مثلاً `UDim.new(0.05, 0)`).
-- **\`Wraps\` (`Boolean`):** عند تفعيلها (`true`)، إذا امتلأ الـ `Frame` بالعناصر ووصلت للحافة، تنتقل العناصر الزائدة تلقائياً للعمود أو السطر التالي بدل خروجها خارج الإطار!
-- **\`FillDirection\`:** عمودي (`Vertical`) أو أفقي (`Horizontal`).
-- **\`HorizontalAlignment\` و \`VerticalAlignment\`:** محاذاة القائمة (`Left`, `Center`, `Right` / `Top`, `Center`, `Bottom`).
-- **\`HorizontalFlex\`:** توزيع الفراغات بين العناصر تلقائياً مثل `Fill`, `SpaceBetween`, `SpaceAround`, و `SpaceEvenly`.`,
+- **\`Padding\` (\`UDim\`):** المسافة الفاصلة بين كل عنصر والذي يليه (مثلاً \`UDim.new(0.05, 0)\`).
+- **\`Wraps\` (\`Boolean\`):** عند تفعيلها (\`true\`)، إذا امتلأ الـ \`Frame\` بالعناصر ووصلت للحافة، تنتقل العناصر الزائدة تلقائياً للعمود أو السطر التالي بدل خروجها خارج الإطار!
+- **\`FillDirection\`:** عمودي (\`Vertical\`) أو أفقي (\`Horizontal\`).
+- **\`HorizontalAlignment\` و \`VerticalAlignment\`:** محاذاة القائمة (\`Left\`, \`Center\`, \`Right\` / \`Top\`, \`Center\`, \`Bottom\`).
+- **\`HorizontalFlex\`:** توزيع الفراغات بين العناصر تلقائياً مثل \`Fill\`, \`SpaceBetween\`, \`SpaceAround\`, و \`SpaceEvenly\`.`,
       code: `local list = Instance.new("UIListLayout")
 list.Padding = UDim.new(0.05, 0)
 list.FillDirection = Enum.FillDirection.Vertical
 list.HorizontalAlignment = Enum.HorizontalAlignment.Center
 list.Wraps = true
 list.Parent = frame`,
-      gameUse: `\`UIListLayout\` مثالية لقوائم المهام (`Quests`), أزرار القائمة الرئيسية (`Play / Shop / Settings`), ولوحات المتصدرين (`Leaderboards`).`
+      gameUse: `\`UIListLayout\` مثالية لقوائم المهام (\`Quests\`), أزرار القائمة الرئيسية (\`Play / Shop / Settings\`), ولوحات المتصدرين (\`Leaderboards\`).`
     },
     {
       heading: '3. `UIPageLayout` — بناء صفحات قابلة للتمرير ودمجها مع `UIGridLayout` (05:05 – 09:31)',
       body: `الـ **\`UIPageLayout\`** يحوّل كل عنصر داخل الـ \`Frame\` إلى **صفحة مستقلة** يمكن السحب والتنقل بينها بسلاسة (تماماً مثل التنقل بين صفحات الشاشة الرئيسية في الهاتف!):
 - يمكنك تخصيص حركة الانتقال عبر **\`EasingStyle\`** و **\`EasingDirection\`** و **\`Padding\`** بين الصفحات.
-- **الدمج الاحترافي (`UIPageLayout` + `UIGridLayout`):**
+- **الدمج الاحترافي (\`UIPageLayout\` + \`UIGridLayout\`):**
   - نضع \`UIPageLayout\` داخل الـ \`Frame\` الرئيسي.
-  - بداخل الـ \`Frame\` الرئيسي نضع عدة \`Frames\` فرعية (كل واحد يمثل صفحة بحجم `UDim2.fromScale(1, 1)`).
+  - بداخل الـ \`Frame\` الرئيسي نضع عدة \`Frames\` فرعية (كل واحد يمثل صفحة بحجم \`UDim2.fromScale(1, 1)\`).
   - داخل كل صفحة نضع \`UIGridLayout\` (أو \`UIListLayout\`) لترتيب الأزرار بداخلها!
-- **التحكم بالكود:** توفّر \`UIPageLayout\` دوال جاهزة للتنقل بين الصفحات: **`:Next()`**, **`:Previous()`**, و **`:JumpTo(pageFrame)`**.`,
+- **التحكم بالكود:** توفّر \`UIPageLayout\` دوال جاهزة للتنقل بين الصفحات: **\`:Next()\`**, **\`:Previous()\`**, و **\`:JumpTo(pageFrame)\`**.`,
       code: `local pageLayout = Instance.new("UIPageLayout")
 pageLayout.Padding = UDim.new(0.05, 0)
 pageLayout.Parent = mainFrame
@@ -57,7 +57,7 @@ pageLayout.Parent = mainFrame
 -- التنقل برمجياً للصفحة التالية أو السابقة:
 pageLayout:Next()
 pageLayout:Previous()`,
-      gameUse: `دمج \`UIPageLayout\` مع \`UIGridLayout\` هو الطريقة المثالية لبناء شاشات شرح اللعبة (`Tutorials`), متاجر متعددة الصفحات، وتطبيقات الهاتف داخل ألعاب الـ Roleplay!`
+      gameUse: `دمج \`UIPageLayout\` مع \`UIGridLayout\` هو الطريقة المثالية لبناء شاشات شرح اللعبة (\`Tutorials\`), متاجر متعددة الصفحات، وتطبيقات الهاتف داخل ألعاب الـ Roleplay!`
     }
   ],
   unlocks: [

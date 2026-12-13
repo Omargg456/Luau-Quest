@@ -25,7 +25,7 @@ uiScale.Parent = frame`,
 - خاصية **\`AutomaticSize\`** على الـ \`Frame\` (افتراضياً \`None\`) تسمح للإطار بأن **يعدّل حجمه تلقائياً** ليحتوي جميع أبنائه تماماً!
 - يمكنك اختيار المحور المطلوب: \`Enum.AutomaticSize.X\` أو \`Y\` أو **\`XY\`** (للاثنين معاً).`,
       code: `frame.AutomaticSize = Enum.AutomaticSize.XY -- تمدّد الإطار تلقائياً ليحتوي كل أبنائه`,
-      gameUse: `\`AutomaticSize = XY\` ممتاز لصناديق الحوار (`Dialogue Boxes`) والإشعارات (`Tooltips`) التي يتغير طول نصها باستمرار.`
+      gameUse: `\`AutomaticSize = XY\` ممتاز لصناديق الحوار (\`Dialogue Boxes\`) والإشعارات (\`Tooltips\`) التي يتغير طول نصها باستمرار.`
     },
     {
       heading: '3. `UISizeConstraint` و `UITextSizeConstraint` (الحد الأدنى والأقصى) (03:43 – 05:54)',

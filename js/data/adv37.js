@@ -14,8 +14,8 @@ window.LuauQuest.Lessons['adv-37'] = {
       body: `**\`Raycasting\`** هو إطلاق خط خفي من نقطة بداية (**\`Origin\`**) في اتجاه وطول محددين (**\`Direction\`**) لاكتشاف أول جسم يصطدم به في العالم 3D:
 - **إطلاق الشعاع:** نستدعي **\`local rayResult = workspace:Raycast(origin, direction, params)\`**.
 - **خصائص \`RaycastResult\` (إذا لم يكن \`nil\`):**
-  - **\`rayResult.Instance\`:** الجزء (`BasePart`) الذي اصطدم به الشعاع.
-  - **\`rayResult.Position\`:** نقطة الاصطدام الدقيقة (`Vector3`).
+  - **\`rayResult.Instance\`:** الجزء (\`BasePart\`) الذي اصطدم به الشعاع.
+  - **\`rayResult.Position\`:** نقطة الاصطدام الدقيقة (\`Vector3\`).
   - **\`rayResult.Material\`:** مادة الجسم المصاب.
   - **\`rayResult.Normal\`:** المتجه العمودي على السطح المصاب.
   - **\`rayResult.Distance\`:** المسافة بالستادز من \`Origin\` حتى نقطة الاصطدام.

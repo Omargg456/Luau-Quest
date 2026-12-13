@@ -42,8 +42,8 @@ alignOri.CFrame = hrp.CFrame`,
       heading: '3. برمجة حركة المقذوفات (`Projectile Motion` عبر `Heartbeat`) (21:55 – 43:03)',
       body: `لإطلاق مقذوف (مثل \`Fireball\`) بمسار قوسي طبيعي تحت تأثير الجاذبية على السيرفر:
 1. نرسل \`mouse.Hit.Position\` من \`LocalScript\` في \`Tool\` عبر \`RemoteEvent\` إلى السيرفر.
-2. نحسب \`direction = (mousePos - origin).Unit` و \`gravity = Vector3.new(0, -workspace.Gravity * gravityMultiplier, 0)\` و \`velocity = direction * speed\`.
-3. في كل فريم عبر \`RunService.Heartbeat:Connect(function(dt)\`)`:
+2. نحسب \`direction = (mousePos - origin).Unit\` و \`gravity = Vector3.new(0, -workspace.Gravity * gravityMultiplier, 0)\` و \`velocity = direction * speed\`.
+3. في كل فريم عبر \`RunService.Heartbeat:Connect(function(dt)\`)\`:
    - نحدث سرعة الخطوة: **\`local stepVel = velocity + gravity * dt\`**.
    - نحسب الإزاحة المتوسطة: **\`local stepDisp = ((velocity + stepVel) / 2) * dt\`**.
    - نحدّث \`velocity = stepVel\`، وننقل \`projectile.CFrame = CFrame.new(nextPos, nextPos + velocity.Unit)\`، ونجمع \`totalDist += stepDisp.Magnitude\`.

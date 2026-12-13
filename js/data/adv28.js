@@ -17,7 +17,7 @@ window.LuauQuest.Lessons['adv-28'] = {
   - **\`DateTime.fromUnixTimestamp(sec)\`:** إنشاء تاريخ من عدد ثوانٍ محدد.
   - **\`DateTime.fromUniversalTime(year, month, day, hour, min, sec)\`:** تاريخ بالتوقيت العالمي الموحّد (**\`UTC\`** — مشترك في كل دول العالم).
   - **\`DateTime.fromLocalTime(...)\`:** تاريخ حسب المنطقة الزمنية المحلية للجهاز.
-- **حساب الوقت المنقضي (\`Elapsed Time\`):** ==لا يمكنك طرح كائنين من نوع \`DateTime\` مباشرة== (`endTime - startTime` يعطي خطأ!)؛ بل نطرح خاصية **\`.UnixTimestamp\`** لكل منهما: \`endTime.UnixTimestamp - startTime.UnixTimestamp\`!`,
+- **حساب الوقت المنقضي (\`Elapsed Time\`):** ==لا يمكنك طرح كائنين من نوع \`DateTime\` مباشرة== (\`endTime - startTime\` يعطي خطأ!)؛ بل نطرح خاصية **\`.UnixTimestamp\`** لكل منهما: \`endTime.UnixTimestamp - startTime.UnixTimestamp\`!`,
       code: `local startTime = DateTime.now()
 task.wait(3)
 local endTime = DateTime.now()

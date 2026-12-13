@@ -31,7 +31,7 @@ end)`,
     },
     {
       heading: '2. جلب معلومات الوسام (`GetBadgeInfoAsync`) (09:01 – 11:53)',
-      body: `يمكنك قراءة تفاصيل أي وسام برمجياً داخل لعبتك عبر **\`BadgeService:GetBadgeInfoAsync(badgeId)\`** التي تُرجع **جدولاً (`Table`)** يحتوي على 4 خصائص رئيسية:
+      body: `يمكنك قراءة تفاصيل أي وسام برمجياً داخل لعبتك عبر **\`BadgeService:GetBadgeInfoAsync(badgeId)\`** التي تُرجع **جدولاً (\`Table\`)** يحتوي على 4 خصائص رئيسية:
 - **\`badgeInfo.Name\`:** اسم الوسام.
 - **\`badgeInfo.Description\`:** وصف الوسام.
 - **\`badgeInfo.IsEnabled\`:** قيمة \`Boolean\` تحدد هل الوسام مفعّل ويمكن للاعبين الحصول عليه حالياً أم لا.
@@ -48,9 +48,9 @@ print("Icon ID:", badgeInfo.IconImageId)`,
       body: `لأن كل دوال \`BadgeService\` تتواصل مع سيرفرات روبلوكس عبر الشبكة، يجب تغليفها دائماً بـ **\`pcall()\`**. إليك الطريقتان لكتابة \`pcall()\`:
 - **الطريقة الأولى (دالة مجهولة — Anonymous Function):**
   \`local ok, result = pcall(function() return BadgeService:UserHasBadgeAsync(player.UserId, badgeId) end)\`
-- **الطريقة الثانية (المختصرة — تمرير الدالة بالنقطة `.` + الكائن + المعاملات):**
+- **الطريقة الثانية (المختصرة — تمرير الدالة بالنقطة \`.\` + الكائن + المعاملات):**
   \`local ok, err = pcall(BadgeService.AwardBadge, BadgeService, player.UserId, badgeId)\`
-  - ==انتبه للفرق المهم:== نستخدم **النقطة (`.`)** وليس النقطتين (`:`) لأننا نمرّر مرجع الدالة نفسها ولا نستدعيها، ثم نمرّر \`BadgeService\` كمعامل ثانٍ (ليحلّ محل \`self\`) متبوعاً بباقي المعاملات!`,
+  - ==انتبه للفرق المهم:== نستخدم **النقطة (\`.\`)** وليس النقطتين (\`:\`) لأننا نمرّر مرجع الدالة نفسها ولا نستدعيها، ثم نمرّر \`BadgeService\` كمعامل ثانٍ (ليحلّ محل \`self\`) متبوعاً بباقي المعاملات!`,
       code: `local BadgeService = game:GetService("BadgeService")
 local badgeId = 2124567890
 

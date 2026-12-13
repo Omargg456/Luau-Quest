@@ -12,7 +12,7 @@ window.LuauQuest.Lessons['adv-06'] = {
     {
       heading: '1. التواصل ثنائي الاتجاه (`:InvokeServer()` و `.OnServerInvoke`) (00:00 – 15:52)',
       body: `في الدرس السابق تعلمنا أن \`RemoteEvent\` تواصل **أحادي الاتجاه** (تُرسل إشارة دون انتظار رد). أما **\`RemoteFunction\`** (تُوضع أيضاً في \`ReplicatedStorage\`) فتوفّر تواصلاً **ثنائي الاتجاه**:
-- **في العميل (\`LocalScript\`):** نستدعي **\`local success = buyRemote:InvokeServer(arg1, ...)\`** — يتوقف الكود في هذا السطر مؤقتاً بانتظار رد السيرفر (`return`) ثم يخزّن النتيجة في المتغير \`success\`.
+- **في العميل (\`LocalScript\`):** نستدعي **\`local success = buyRemote:InvokeServer(arg1, ...)\`** — يتوقف الكود في هذا السطر مؤقتاً بانتظار رد السيرفر (\`return\`) ثم يخزّن النتيجة في المتغير \`success\`.
 - **في السيرفر (\`Script\`):** لا نستخدم \`:Connect()\`! بل نُسند دالة مباشرة إلى **\`buyRemote.OnServerInvoke = function(player, ...)\`** (لاحظ عدم وجود قوس إغلاق \`)\` بعد \`end\`!) ونعيد النتيجة بكلمة **\`return\`**!`,
       code: `-- في السيرفر (Script داخل ServerScriptService):
 local buyRemote = game.ReplicatedStorage.BuyButton

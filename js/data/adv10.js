@@ -32,8 +32,8 @@ end`,
     {
       heading: '2. الفرق بين `GetTagged()` و `GetTags()` و `GetAllTags()` (09:06 – 13:24)',
       body: `ثلاث دوال متشابهة في الاسم قد تربك المبرمجين، إليك الفرق الدقيق بينها:
-- **\`CollectionService:GetTagged("KillBricks")\`:** تُرجع جدولاً بجميع **الكائنات (`Instances`)** التي تحمل هذا الوسم المحدد (الأكثر استخداماً!).
-- **\`CollectionService:GetTags(part)\`:** تُرجع جدولاً بجميع **الوسوم (`Tags`)** الموجودة على كائن واحد محدد (مثلاً لو كان على \`Part1\` وسمان \`"KillBricks"\` و \`"NewTag"\`).
+- **\`CollectionService:GetTagged("KillBricks")\`:** تُرجع جدولاً بجميع **الكائنات (\`Instances\`)** التي تحمل هذا الوسم المحدد (الأكثر استخداماً!).
+- **\`CollectionService:GetTags(part)\`:** تُرجع جدولاً بجميع **الوسوم (\`Tags\`)** الموجودة على كائن واحد محدد (مثلاً لو كان على \`Part1\` وسمان \`"KillBricks"\` و \`"NewTag"\`).
 - **\`CollectionService:GetAllTags()\`:** تُرجع جدولاً بجميع **الوسوم** المُعرَّفة في اللعبة بأكملها (بدون تمرير أي معاملات).`,
       code: `-- 1. كل الكائنات التي تحمل وسم "KillBricks":
 local bricks = CollectionService:GetTagged("KillBricks")

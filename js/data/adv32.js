@@ -53,7 +53,7 @@ end`,
     {
       heading: '3. تحدي بناء وضع المشاهدة (`Spectator Mode GUI` عبر `CameraSubject`) (24:18 – 29:39)',
       body: `لبناء نظام مشاهدة اللاعبين (\`Spectate Mode\`) في ألعاب الجولات:
-- الفكرة الأساسية هي تغيير **\`camera.CameraSubject\`** إلى **`targetPlayer.Character.Humanoid`**!
+- الفكرة الأساسية هي تغيير **\`camera.CameraSubject\`** إلى **\`targetPlayer.Character.Humanoid\`**!
 - نحتفظ بقائمة اللاعبين \`playerList = Players:GetPlayers()\` ومؤشّر \`index = 1\`:
   - عند الضغط على زر **اليمين**: نزيد \`index += 1\`، وإذا تجاوز \`#playerList\` نُعيده إلى \`1\` (التفاف دائري).
   - عند الضغط على زر **اليسار**: ننقص \`index -= 1\`، وإذا أصبح \`< 1\` نُعيده إلى \`#playerList\`.

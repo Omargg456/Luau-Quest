@@ -14,8 +14,8 @@ window.LuauQuest.Lessons['adv-05'] = {
       body: `تذكّر أن بعض الخدمات يراها السيرفر فقط (\`ServerScriptService\`, \`ServerStorage\`) وبعضها يراها العميل فقط (\`StarterGui\`, \`StarterPlayer\`).
 - **المكان القياسي للـ \`RemoteEvent\`:** نضعها دائماً داخل **\`ReplicatedStorage\`** لأنها الخدمة المشتركة التي يستطيع **السيرفر والعميل** الوصول إليها معاً!
 - **لماذا لا نغيّر العملات مباشرة في \`LocalScript\`؟**
-  - أي تعديل على \`Coins.Value\` في العميل يظهر على شاشة اللاعب فقط ولا يُنسخ للسيرفر (`Server` يظل يرى القيمة الأصلية `50`!).
-  - لو سمحنا للعميل بالتحكم المباشر، لاستطاع أي مخترق (`Exploiter`) إعطاء نفسه ملايين العملات. لذلك يجب أن يرسل العميل **طلباً عبر \`RemoteEvent\`** ويتولى **السيرفر** التحقق والتنفيذ!`,
+  - أي تعديل على \`Coins.Value\` في العميل يظهر على شاشة اللاعب فقط ولا يُنسخ للسيرفر (\`Server\` يظل يرى القيمة الأصلية \`50\`!).
+  - لو سمحنا للعميل بالتحكم المباشر، لاستطاع أي مخترق (\`Exploiter\`) إعطاء نفسه ملايين العملات. لذلك يجب أن يرسل العميل **طلباً عبر \`RemoteEvent\`** ويتولى **السيرفر** التحقق والتنفيذ!`,
       gameUse: `كل نظام شراء في متجر، إطلاق رصاص، أو تفاعل لاعب مع العالم يبدأ بإرسال إشارة \`RemoteEvent\` من العميل إلى السيرفر.`
     },
     {
@@ -59,7 +59,7 @@ announceEvent.OnClientEvent:Connect(function(msg)
   announcementLabel.Text = msg
   announcementLabel.Visible = true
 end)`,
-      gameUse: `\`:FireAllClients()\` مثالية لألعاب الجولات (مثل *Murder Mystery 2*) لتحديث شريط حالة الجولة (`Intermission / Round Starting`) لجميع اللاعبين في نفس اللحظة!`
+      gameUse: `\`:FireAllClients()\` مثالية لألعاب الجولات (مثل *Murder Mystery 2*) لتحديث شريط حالة الجولة (\`Intermission / Round Starting\`) لجميع اللاعبين في نفس اللحظة!`
     }
   ],
   unlocks: [

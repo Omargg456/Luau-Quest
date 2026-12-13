@@ -24,13 +24,13 @@ viewportFrame.CurrentCamera = viewportCam
 
 -- تدوير القطعة درجة واحدة حول محور Y:
 part.CFrame *= CFrame.Angles(0, math.rad(1), 0)`,
-      gameUse: `تُستخدم \`ViewportFrame\` لعرض الأسلحة والحيوانات الأليفة (`Pets`) والسيارات بشكل 3D حي داخل المتاجر والحقائب بدلاً من الصور الثابتة.`
+      gameUse: `تُستخدم \`ViewportFrame\` لعرض الأسلحة والحيوانات الأليفة (\`Pets\`) والسيارات بشكل 3D حي داخل المتاجر والحقائب بدلاً من الصور الثابتة.`
     },
     {
       heading: '2. عرض الموديلات وتشغيل الأنيميشن عبر `WorldModel` + الإضاءة (06:00 – 13:47)',
       body: `يمكنك وضع موديل كامل (مثل شخصية لاعب \`Character\`) داخل \`ViewportFrame\`، لكن هناك قاعدة مهمة جداً:
 - **مشكلة الفيزياء والأنيميشن:** الـ \`ViewportFrame\` وحده **لا يُشغّل الفيزياء أو الأنيميشن** على الشخصيات والموديلات الموضوعة بداخله!
-- **الحل — \`WorldModel\`:** أضف **\`WorldModel\`** داخل \`ViewportFrame\` ثم ضع الشخصية أو الموديل داخل الـ \`WorldModel\`، ==عندها تعمل الفيزياء والأنيميشن (`Animator:LoadAnimation(...)`) تلقائياً==!
+- **الحل — \`WorldModel\`:** أضف **\`WorldModel\`** داخل \`ViewportFrame\` ثم ضع الشخصية أو الموديل داخل الـ \`WorldModel\`، ==عندها تعمل الفيزياء والأنيميشن (\`Animator:LoadAnimation(...)\`) تلقائياً==!
 - **تخصيص الإضاءة والـ \`SurfaceGui\`:** يمكنك ضبط خصائص \`Ambient\` و \`LightColor\` و \`LightDirection\` على \`ViewportFrame\`، ويمكنك أيضاً وضع \`ViewportFrame\` داخل \`SurfaceGui\` لعرض مشهد 3D حي على جدار أو شاشة داخل العالم!`,
       code: `local worldModel = Instance.new("WorldModel")
 worldModel.Parent = viewportFrame

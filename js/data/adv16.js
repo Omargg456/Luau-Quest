@@ -13,7 +13,7 @@ window.LuauQuest.Lessons['adv-16'] = {
       heading: '1. `BindableEvent` — تواصل أحادي الاتجاه داخل نفس الجانب (`:Fire()` و `.Event`) (00:00 – 09:52)',
       body: `إذا كان لديك عدة سكريبتات سيرفر (مثلاً سكريبت للإضاءة وآخر للأرضية وآخر للصوت) وتريد من سكريبت واحد أن يُطلق إشارة تلتقطها جميعها معاً في نفس اللحظة:
 - نضع **\`BindableEvent\`** في \`ReplicatedStorage\` (أو \`ServerStorage\` للسيرفر فقط).
-- **الإرسال:** نستدعي **\`bindableEvent:Fire(arg1, arg2)\`** (بدون كلمة `Server` أو `Client`!).
+- **الإرسال:** نستدعي **\`bindableEvent:Fire(arg1, arg2)\`** (بدون كلمة \`Server\` أو \`Client\`!).
 - **الاستقبال:** نربط الحدث **\`bindableEvent.Event:Connect(function(arg1, arg2) ... end)\`** — ==انتبه: لا يوجد معامل \`player\` تلقائي== هنا؛ المعاملات التي ترسلها هي بالضبط التي تستقبلها!`,
       code: `-- في Script 1 (المُرسِل):
 local bindable = game.ReplicatedStorage:WaitForChild("MyBindable")
@@ -49,8 +49,8 @@ end)`,
   - الإرسال: **\`local result = bindableFunc:Invoke(2, 4)\`**
   - الاستقبال (Callback): **\`bindableFunc.OnInvoke = function(a, b) return a + b end\`** (بنفس قاعدة \`=\` بدون \`:Connect()\`!).
 - **الفرق بين \`BindableEvent\` و \`ModuleScript\`:**
-  - **\`ModuleScript\`:** مخصص لـ **إعادة استخدام الكود** (`Code Reusability`) — تستدعي دالة واحدة فيه عند الحاجة.
-  - **\`BindableEvent\`:** مخصص لـ **بثّ الإشارات بين عدة سكريبتات** (`Script-to-Script Communication`) — استدعاء `:Fire()` واحد يمكن أن يُشغّل 3 أو 5 سكريبتات مختلفة في نفس اللحظة!`,
+  - **\`ModuleScript\`:** مخصص لـ **إعادة استخدام الكود** (\`Code Reusability\`) — تستدعي دالة واحدة فيه عند الحاجة.
+  - **\`BindableEvent\`:** مخصص لـ **بثّ الإشارات بين عدة سكريبتات** (\`Script-to-Script Communication\`) — استدعاء \`:Fire()\` واحد يمكن أن يُشغّل 3 أو 5 سكريبتات مختلفة في نفس اللحظة!`,
       code: `-- في Script 2 (المستقبل):
 local bf = game.ReplicatedStorage:WaitForChild("AddFunc")
 bf.OnInvoke = function(num1, num2)

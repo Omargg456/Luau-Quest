@@ -11,7 +11,7 @@ window.LuauQuest.Lessons['adv-17'] = {
   sections: [
     {
       heading: '1. الإعداد والدوال الأساسية (`SetAsync`, `GetAsync`, `IncrementAsync`, `RemoveAsync`) (00:00 – 17:08)',
-      body: `يُخزِّن \`DataStore\` البيانات على سيرفرات روبلوكس على شكل **قاموس (`Key -> Value`)** ولا يعمل إلا من **السيرفر (`Script` في `ServerScriptService`)**:
+      body: `يُخزِّن \`DataStore\` البيانات على سيرفرات روبلوكس على شكل **قاموس (\`Key -> Value\`)** ولا يعمل إلا من **السيرفر (\`Script\` في \`ServerScriptService\`)**:
 - **تفعيل الاختبار في ستوديو:** انشر اللعبة أولاً (\`File > Publish to Roblox\`)، ثم من \`Game Settings > Security\` فعّل **\`Enable Studio Access to API Services\`**.
 - **الدوال الأربع الأساسية:**
   - **\`:SetAsync(key, value)\`:** حفظ أو استبدال قيمة المفتاح.
@@ -58,7 +58,7 @@ end)`,
       body: `لتنظيم بيانات لعبتك باحترافية وتجنّب الأخطاء الشائعة:
 - **لماذا \`player.UserId\` وليس \`player.Name\`؟** ==لأن اللاعب يستطيع تغيير اسمه في روبلوكس (بـ 1000 Robux)==، فلو حفظت بياناته باسمه سيخسر كل تقدّمه عند تغيير الاسم! أما **\`player.UserId\`** فثابت لا يتغير أبداً!
 - **التنظيم بالـ \`Scopes\`:** يمكنك تمرير معامل ثانٍ لـ \`GetDataStore("PlayerInventory", "Coins")\` لتقسيم المخزن إلى نطاقات فرعية منظّمة.
-- **تجنّب الـ \`Throttling\` (الاختناق):** لا تستدعِ \`SetAsync\` في كل مرة يلتقط فيها اللاعب عملة واحدة! بدلاً من ذلك احفظ البيانات عند خروج اللاعب أو دورياً كل 60 ثانية، واجمع البيانات المترابطة في **جدول واحد (`Table`)** لتقليل عدد الطلبات!`,
+- **تجنّب الـ \`Throttling\` (الاختناق):** لا تستدعِ \`SetAsync\` في كل مرة يلتقط فيها اللاعب عملة واحدة! بدلاً من ذلك احفظ البيانات عند خروج اللاعب أو دورياً كل 60 ثانية، واجمع البيانات المترابطة في **جدول واحد (\`Table\`)** لتقليل عدد الطلبات!`,
       code: `local DataStoreService = game:GetService("DataStoreService")
 local coinsStore = DataStoreService:GetDataStore("PlayerInventory", "Coins")
 
