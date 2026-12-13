@@ -111,20 +111,28 @@ window.LuauQuest.Engine.RobloxAPI = (function () {
       BadgeService: createInstance('BadgeService', 'BadgeService', null, logger),
       TeleportService: createInstance('TeleportService', 'TeleportService', null, logger),
       Debris: createInstance('Debris', 'Debris', null, logger),
-      HttpService: createInstance('HttpService', 'HttpService', null, logger)
+      HttpService: createInstance('HttpService', 'HttpService', null, logger),
+      MarketplaceService: createInstance('MarketplaceService', 'MarketplaceService', null, logger),
+      PathfindingService: createInstance('PathfindingService', 'PathfindingService', null, logger),
+      HapticService: createInstance('HapticService', 'HapticService', null, logger),
+      ContentProvider: createInstance('ContentProvider', 'ContentProvider', null, logger)
     };
     Object.values(services).forEach(s => setParent(s, game));
     setParent(createInstance('StarterCharacterScripts', 'StarterCharacterScripts', null, logger), services.StarterPlayer);
     setParent(createInstance('StarterPlayerScripts', 'StarterPlayerScripts', null, logger), services.StarterPlayer);
 
-    // Workspace Raycast
+    // Workspace Gravity, CurrentCamera, Raycast & Spherecast
+    services.Workspace.Gravity = 196.2;
+    services.Workspace.CurrentCamera = createInstance('Camera', 'Camera', { FieldOfView: 70 }, logger);
     services.Workspace.Raycast = (origin, direction, params) => performRaycast(services.Workspace, origin, direction, params);
+    services.Workspace.Spherecast = (origin, radius, direction, params) => performRaycast(services.Workspace, origin, direction, params);
 
     // Players + default Player + Character/Humanoid + leaderstats
     const mockPlayer = createInstance('Player', 'Ahmad', { UserId: 1001, Team: 'Blue' }, logger);
     const leaderstats = createInstance('Folder', 'leaderstats', null, logger);
     setParent(createInstance('IntValue', 'Coins', { Value: 100 }, logger), leaderstats);
     setParent(leaderstats, mockPlayer);
+    setParent(createInstance('Folder', 'PlayerGui', null, logger), mockPlayer);
     setParent(mockPlayer, services.Players);
     attachCharacter(mockPlayer, services.Workspace, logger);
 
@@ -241,7 +249,22 @@ window.LuauQuest.Engine.RobloxAPI = (function () {
       boundActions.set(String(actionName), { fn, keys });
       if (logger) logger('sys', 'Event', `ContextActionService:BindAction("${actionName}", [${keys.join(', ')}])`);
     };
+    services.ContextActionService.BindActionAtPriority = (actionName, fn, createTouch, priority, ...inputs) => {
+      const keys = inputs.map(x => (x && x._luauType === 'EnumItem' ? x.Name : String(x)));
+      boundActions.set(String(actionName), { fn, keys, priority: Number(priority) || 0 });
+      if (logger) logger('sys', 'Event', `ContextActionService:BindActionAtPriority("${actionName}", prio=${priority})`);
+    };
     services.ContextActionService.UnbindAction = (actionName) => { boundActions.delete(String(actionName)); };
+    services.ContextActionService.SetTitle = (actionName, title) => {
+      if (logger) logger('sys', 'Event', `CAS:SetTitle("${actionName}", "${title}")`);
+    };
+    services.ContextActionService.SetImage = (actionName, img) => {
+      if (logger) logger('sys', 'Event', `CAS:SetImage("${actionName}", "${img}")`);
+    };
+    services.ContextActionService.SetPosition = (actionName, pos) => {
+      if (logger) logger('sys', 'Event', `CAS:SetPosition("${actionName}", ${pos})`);
+    };
+    services.ContextActionService.GetButton = () => null;
 
     // RunService
     services.RunService.Heartbeat = createSignal('Heartbeat', logger);
@@ -272,9 +295,41 @@ window.LuauQuest.Engine.RobloxAPI = (function () {
     };
 
     // Debris
+    services.Debris._items = [];
     services.Debris.AddItem = (inst, lifetime = 10) => {
+      services.Debris._items.push({ item: inst, lifetime: Number(lifetime) || 10 });
       if (logger) logger('sys', 'Event', `Debris:AddItem(${inst ? inst.Name : 'nil'}, ${lifetime}s) [محاكاة]`);
       if (inst && typeof inst.Destroy === 'function') inst.Destroy();
+    };
+
+    // MarketplaceService (mock)
+    services.MarketplaceService.PromptGamePassPurchaseFinished = createSignal('PromptGamePassPurchaseFinished', logger);
+    services.MarketplaceService.PromptSubscriptionPurchaseFinished = createSignal('PromptSubscriptionPurchaseFinished', logger);
+    services.MarketplaceService.ProcessReceipt = null;
+    services.MarketplaceService.PromptGamePassPurchase = (plr, id) => { if (logger) logger('sys', 'Client', `MarketplaceService:PromptGamePassPurchase(${id})`); };
+    services.MarketplaceService.PromptProductPurchase = (plr, id) => { if (logger) logger('sys', 'Client', `MarketplaceService:PromptProductPurchase(${id})`); };
+    services.MarketplaceService.PromptSubscriptionPurchase = (plr, id) => { if (logger) logger('sys', 'Client', `MarketplaceService:PromptSubscriptionPurchase("${id}")`); };
+    services.MarketplaceService.UserOwnsGamePassAsync = () => false;
+    services.MarketplaceService.GetUserSubscriptionStatusAsync = () => Object.assign(createSafeMap(), { IsSubscribed: false });
+    services.MarketplaceService.GetProductInfo = (id) => Object.assign(createSafeMap(), { Name: `Product #${id}`, PriceInRobux: 50, Description: 'Mock Product' });
+
+    // PathfindingService (mock)
+    services.PathfindingService.CreatePath = () => ({
+      _isInstance: true, ClassName: 'Path', Status: 'Success',
+      ComputeAsync: () => {},
+      GetWaypoints: () => createSafeMap()
+    });
+
+    // HapticService (mock)
+    services.HapticService.IsVibrationSupported = () => true;
+    services.HapticService.IsMotorSupported = () => true;
+    services.HapticService.SetMotor = (inp, motor, val) => {
+      if (logger) logger('sys', 'Client', `HapticService:SetMotor(${motor}, ${val})`);
+    };
+
+    // ContentProvider (mock)
+    services.ContentProvider.PreloadAsync = (list) => {
+      if (logger) logger('sys', 'Client', `ContentProvider:PreloadAsync() [محاكاة]`);
     };
 
     // HttpService (100% local JSON & GUID — zero network access)

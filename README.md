@@ -1,19 +1,23 @@
-# Luau Quest v6.1 — مسار المبتدئين مكتمل بالكامل (18 / 18 درس)
+# Luau Quest v7.0 — المنصة الكاملة لتعلّم برمجة روبلوكس (Luau)
 
-منصة تفاعلية لتعلّم برمجة روبلوكس (`Luau`) مع محاكي **Mini Roblox Studio** مدمج (Explorer بـ 13 خدمة، Properties حية، محرر كود ذكي، معاينة عالم وواجهات، وبوابات Roadblock).
+## ما الجديد في الإصدار `v7.0`؟
+* **المنهج الكامل (71 درساً + 19 بوابة تحدي + 250 أداة في صندوق الأدوات):**
+  * 🟢 **مسار المبتدئين:** 18 درساً + 4 بوابات تحدي (مكتمل 100%).
+  * 🎨 **مسار الواجهات (`GUI & HUD`):** 16 درساً + 4 بوابات تحدي (مكتمل 100%).
+  * 🔴 **مسار المحترفين (`Advanced`):** 37 درساً + 11 بوابة تحدي (مكتمل 100%).
+* **نظام التكرار المتباعد (`🧠 المراجعة الذكية — SRS`):**
+  * محرك جدولة Leitner بـ 5 صناديق (`1 ← 3 ← 7 ← 14 ← 30` يوماً) في `js/srs.js` وواجهة `js/ui/review.js`.
+  * يدمج تلقائياً أسئلة الدروس المكتملة مع بطاقات استرجاع `Toolbox`، ومؤشر قوة الذاكرة لكل مسار، وحفظ كامل داخل `Export / Import JSON`.
+* **ترقية محرك `Luau` ومختبر `Studio`:**
+  * دعم `Debris._items`، `string.gmatch()`، `coroutine.close()`، `task.cancel()`، `DateTime`، `time()`، `workspace:Spherecast()`، `ContextActionService`، ومحاكاة محلية لـ `MarketplaceService` و `PathfindingService` و `HapticService` و `ContentProvider`.
+* **تدقيق أمان كامل (`Security Audit`):**
+  * `CSP` صارم (`default-src 'none'`, `script-src 'self'`, `connect-src 'none'`), بدون `eval()` أو اتصالات خارجية.
 
-## ما الجديد في الإصدار `v6.1`؟
-* **اكتمال مسار المبتدئين بالكامل (18 / 18 درساً):** جميع الحلقات الـ 18 من سلسلة **BrawlDev Beginner Roblox Scripting** مبنية ومراجَعة 1:1 مع الفيديوهات الأصلية بالتوقيتات الزمنية، أمثلة الكود، الأدوات، والكويزات التفاعلية (`predict`, `debug`, `fill`, `order`, `code`).
-* **82 أداة برمجية** تفتح تلقائياً داخل صندوق الأدوات (`My Toolbox`) مع إتمام الدروس.
-* **بوابة التحدي #1 (`Roadblock #1`)** + **بوابة التحدي #2 (`Roadblock #2`)** جاهزتان بالكامل.
-* **أمان كامل (`v6.1`):** سياسة CSP صارمة (`connect-src 'none'`)، حفظ محلي مع Export/Import بصيغة JSON، وعزل لمحرك `Luau`.
-
-## خطوات الرفع على GitHub Codespaces
-ارفع الملف `luau-quest-v6.1-beginner-complete.zip` في جذر الـ Codespace ثم نفّذ:
+## خطوات الرفع على GitHub Pages / Codespaces
 ```bash
-unzip -o luau-quest-v6.1-beginner-complete.zip
-rm -f luau-quest-v6.1-beginner-complete.zip
+unzip -o Luau-Quest-v7.0.zip
+rm -f Luau-Quest-v7.0.zip
 git add .
-git commit -m "Release Luau Quest v6.1: Complete Beginner Track (18/18 Lessons)"
+git commit -m "Release Luau Quest v7.0: Complete 71-Lesson Curriculum + SRS + Engine Polish"
 git push
 ```

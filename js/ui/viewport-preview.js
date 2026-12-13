@@ -35,6 +35,10 @@ window.LuauQuest.ViewportPreview = (function () {
     s = s.replace(/&lt;font\s+color=&quot;(#[0-9a-f]{3,6}|rgb\(\d{1,3},\s*\d{1,3},\s*\d{1,3}\))&quot;&gt;(.*?)&lt;\/font&gt;/gi,
       (_, col, inner) => `<span style="color:${col}">${inner}</span>`
     );
+    s = s.replace(/&lt;br\s*\/?&gt;/gi, '<br />');
+    s = s.replace(/&lt;stroke\s+color=&quot;(#[0-9a-f]{3,6}|rgb\(\d{1,3},\s*\d{1,3},\s*\d{1,3}\))&quot;(?:\s+thickness=&quot;\d+&quot;)?&gt;(.*?)&lt;\/stroke&gt;/gi,
+      (_, col, inner) => `<span style="text-shadow:-1px -1px 0 ${col},1px -1px 0 ${col},-1px 1px 0 ${col},1px 1px 0 ${col}">${inner}</span>`
+    );
     return s;
   }
 
@@ -326,6 +330,16 @@ window.LuauQuest.ViewportPreview = (function () {
         el.style.backgroundColor = bgTrans >= 1 ? 'transparent' : bgCol;
         if (bgTrans > 0 && bgTrans < 1) el.style.opacity = String(Math.max(0.18, 1 - bgTrans));
         if (item.props.TextColor3) el.style.color = safeColor(item.props.TextColor3, '#ffffff');
+        if (item.props.TextSize) el.style.fontSize = Math.max(10, Math.min(48, Number(item.props.TextSize) || 14)) + 'px';
+        if (item.props.BorderSizePixel !== undefined && Number(item.props.BorderSizePixel) > 0) {
+          el.style.border = `${Math.min(12, Number(item.props.BorderSizePixel))}px solid ${safeColor(item.props.BorderColor3, '#1b2a35')}`;
+        }
+        if (item.props.ZIndex !== undefined) el.style.zIndex = String(Number(item.props.ZIndex) || 1);
+        if (item.props.ClipsDescendants === true && item.className === 'Frame') el.style.overflow = 'hidden';
+        if (item.props.TextStrokeTransparency !== undefined && Number(item.props.TextStrokeTransparency) < 1) {
+          const sc = safeColor(item.props.TextStrokeColor3, '#000000');
+          el.style.textShadow = `-1px -1px 0 ${sc}, 1px -1px 0 ${sc}, -1px 1px 0 ${sc}, 1px 1px 0 ${sc}`;
+        }
 
         const sz = parseUDim2(item.props.Size);
         if (sz && !inLayout) {

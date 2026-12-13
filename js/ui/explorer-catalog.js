@@ -34,10 +34,10 @@ window.LuauQuest.ExplorerCatalog = (function () {
     Script: '📜', LocalScript: '💻', ModuleScript: '🧩',
     RemoteEvent: '📡', RemoteFunction: '🔁', BindableEvent: '🔗',
     Part: '🧱', SpawnLocation: '📍', Model: '🧊', Folder: '📁', Humanoid: '🧍',
-    ClickDetector: '🖱️', ProximityPrompt: '⌨️', Sound: '🎵',
-    ScreenGui: '🖼️', Frame: '⬜', ScrollingFrame: '📜',
-    TextButton: '🔘', TextLabel: '🏷️', TextBox: '📝',
-    UICorner: '╭', UIListLayout: '☰', UIGridLayout: '⊞', UIGradient: '🌈',
+    ClickDetector: '🖱️', ProximityPrompt: '⌨️', Attachment: '📌', Tool: '🔧', Sound: '🎵', SoundGroup: '🎚️',
+    ScreenGui: '🖼️', SurfaceGui: '🪧', BillboardGui: '🎈', Frame: '⬜', ScrollingFrame: '📜',
+    TextButton: '🔘', TextLabel: '🏷️', TextBox: '📝', ImageLabel: '🖼️', ImageButton: '🕹️', VideoFrame: '🎬', ViewportFrame: '🧊', Camera: '📷', WorldModel: '🌐',
+    UICorner: '╭', UIStroke: '🔲', UIPadding: '↔️', UIScale: '🔍', UISizeConstraint: '📏', UITextSizeConstraint: '🔠', UIAspectRatioConstraint: '📐', UIListLayout: '☰', UIGridLayout: '⊞', UIPageLayout: '📑', UIGradient: '🌈',
     IntValue: '🔢', NumberValue: '🔢', StringValue: '🔤', BoolValue: '☑️'
   };
 
@@ -46,20 +46,20 @@ window.LuauQuest.ExplorerCatalog = (function () {
   const INSERT_CATEGORIES = [
     { label: 'السكريبتات (Scripts)', items: ['Script', 'LocalScript', 'ModuleScript'] },
     { label: 'التواصل (Remotes)', items: ['RemoteEvent', 'RemoteFunction', 'BindableEvent'] },
-    { label: 'العالم والبناء (World)', items: ['Part', 'SpawnLocation', 'Model', 'Folder', 'ClickDetector', 'ProximityPrompt', 'Sound'] },
-    { label: 'الواجهات (GUI & UI)', items: ['ScreenGui', 'Frame', 'ScrollingFrame', 'TextLabel', 'TextButton', 'TextBox', 'UICorner', 'UIListLayout', 'UIGridLayout', 'UIGradient'] },
+    { label: 'العالم والبناء (World)', items: ['Part', 'SpawnLocation', 'Model', 'Folder', 'ClickDetector', 'ProximityPrompt', 'Attachment', 'Tool', 'Sound', 'SoundGroup'] },
+    { label: 'الواجهات (GUI & UI)', items: ['ScreenGui', 'SurfaceGui', 'BillboardGui', 'Frame', 'ScrollingFrame', 'TextLabel', 'TextButton', 'TextBox', 'ImageLabel', 'ImageButton', 'VideoFrame', 'ViewportFrame', 'Camera', 'WorldModel', 'UICorner', 'UIStroke', 'UIPadding', 'UIScale', 'UISizeConstraint', 'UITextSizeConstraint', 'UIAspectRatioConstraint', 'UIListLayout', 'UIGridLayout', 'UIPageLayout', 'UIGradient'] },
     { label: 'البيانات والقيم (Values)', items: ['IntValue', 'NumberValue', 'StringValue', 'BoolValue', 'Team'] }
   ];
 
   function getRecommendedClasses(parentPath, parentClass) {
     if (parentClass === 'Part' || parentClass === 'SpawnLocation') {
-      return ['Script', 'ClickDetector', 'ProximityPrompt', 'Sound', 'IntValue', 'BoolValue'];
+      return ['Script', 'SurfaceGui', 'BillboardGui', 'ClickDetector', 'ProximityPrompt', 'Attachment', 'Tool', 'Sound', 'SoundGroup', 'IntValue', 'BoolValue'];
     }
-    if (parentClass === 'ScreenGui' || parentClass === 'Frame' || parentClass === 'ScrollingFrame') {
-      return ['Frame', 'TextLabel', 'TextButton', 'TextBox', 'LocalScript', 'UICorner', 'UIListLayout', 'UIGridLayout'];
+    if (parentClass === 'ScreenGui' || parentClass === 'SurfaceGui' || parentClass === 'BillboardGui' || parentClass === 'Frame' || parentClass === 'ScrollingFrame') {
+      return ['Frame', 'TextLabel', 'TextButton', 'TextBox', 'ImageLabel', 'ImageButton', 'VideoFrame', 'ViewportFrame', 'Camera', 'WorldModel', 'LocalScript', 'UICorner', 'UIStroke', 'UIPadding', 'UIScale', 'UISizeConstraint', 'UITextSizeConstraint', 'UIAspectRatioConstraint', 'UIListLayout', 'UIGridLayout', 'UIPageLayout'];
     }
     if (parentClass === 'TextButton' || parentClass === 'TextLabel' || parentClass === 'TextBox') {
-      return ['LocalScript', 'UICorner', 'UIGradient'];
+      return ['LocalScript', 'UICorner', 'UIStroke', 'UIPadding', 'UIGradient'];
     }
     const root = String(parentPath || '').split('.')[0];
     if (parentPath === 'StarterPlayer.StarterPlayerScripts' || parentPath === 'StarterPlayer.StarterCharacterScripts') {
@@ -72,8 +72,8 @@ window.LuauQuest.ExplorerCatalog = (function () {
       ReplicatedStorage: ['RemoteEvent', 'RemoteFunction', 'ModuleScript', 'Folder', 'BindableEvent'],
       ReplicatedFirst: ['LocalScript', 'ModuleScript', 'ScreenGui'],
       StarterGui: ['ScreenGui', 'LocalScript', 'Frame', 'TextButton', 'TextLabel'],
-      StarterPack: ['Folder', 'LocalScript', 'Script'],
-      SoundService: ['Sound', 'Folder'],
+      StarterPack: ['Tool', 'Folder', 'LocalScript', 'Script'],
+      SoundService: ['SoundGroup', 'Sound', 'Folder'],
       Teams: ['Team'],
       Lighting: ['Folder']
     };

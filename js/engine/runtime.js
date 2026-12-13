@@ -27,7 +27,10 @@ window.LuauQuest.Engine.Runtime = (function () {
 
     const tree = RobloxAPI.createGameTree(logger);
     if (projectNodes && projectNodes.length) RobloxAPI.hydrateProject(tree, projectNodes, logger);
-    else RobloxAPI.setParent(RobloxAPI.createInstance('Part', 'Part', { Transparency: 0, BrickColor: 'Medium stone grey' }, logger), tree.services.Workspace);
+    else {
+      RobloxAPI.setParent(RobloxAPI.createInstance('Part', 'Part', { Transparency: 0, BrickColor: 'Medium stone grey' }, logger), tree.services.Workspace);
+      RobloxAPI.setParent(RobloxAPI.createInstance('Part', 'Baseplate', { Transparency: 0, BrickColor: 'Medium stone grey', Size: { X: 512, Y: 16, Z: 512 } }, logger), tree.services.Workspace);
+    }
 
     const moduleCache = { Server: new Map(), Client: new Map() };
     const scriptEnvs = {};
@@ -125,9 +128,26 @@ window.LuauQuest.Engine.Runtime = (function () {
           wait: (s = 0) => { logger('sys', context, `task.wait(${s}) [محاكاة فورية]`); return s; },
           spawn: (fn, ...a) => { if (typeof fn === 'function') fn(...a); },
           defer: (fn, ...a) => { if (typeof fn === 'function') fn(...a); },
-          delay: (s, fn, ...a) => { logger('sys', context, `task.delay(${s}s) [محاكاة فورية]`); if (typeof fn === 'function') fn(...a); }
+          delay: (s, fn, ...a) => { logger('sys', context, `task.delay(${s}s) [محاكاة فورية]`); if (typeof fn === 'function') fn(...a); return { _taskThread: true }; },
+          cancel: (t) => { logger('sys', context, 'task.cancel() [محاكاة]'); }
         }),
         wait: (s = 0) => s,
+        time: () => Number((performance.now() / 1000).toFixed(4)),
+        DateTime: (function () {
+          const wrapDT = (ms) => ({
+            _luauType: 'DateTime',
+            UnixTimestamp: Math.floor(ms / 1000),
+            UnixTimestampMillis: Math.floor(ms),
+            FormatUniversalTime: (self, fmt) => new Date(ms).toISOString().slice(0, 10),
+            FormatLocalTime: (self, fmt) => new Date(ms).toLocaleDateString('en-US')
+          });
+          return Object.assign(createSafeMap(), {
+            now: () => wrapDT(Date.now()),
+            fromUnixTimestamp: (sec) => wrapDT((Number(sec) || 0) * 1000),
+            fromUniversalTime: (y, m = 1, d = 1, h = 0, mi = 0, s = 0) => wrapDT(Date.UTC(y, m - 1, d, h, mi, s)),
+            fromLocalTime: (y, m = 1, d = 1, h = 0, mi = 0, s = 0) => wrapDT(new Date(y, m - 1, d, h, mi, s).getTime())
+          });
+        })(),
         Instance: Object.assign(createSafeMap(), {
           new: (cls, parent) => { const o = RobloxAPI.createInstance(cls, cls, null, logger); if (parent) RobloxAPI.setParent(o, parent); return o; }
         }),

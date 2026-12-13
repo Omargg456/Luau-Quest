@@ -48,41 +48,118 @@ window.LuauQuest.Engine.Instances = (function () {
       case 'LocalScript':
         return { Enabled: true };
       case 'ScreenGui':
-        return { Enabled: true, ResetOnSpawn: true };
+        return { Enabled: true, IgnoreGuiInset: false, ResetOnSpawn: true, DisplayOrder: 0 };
+      case 'BillboardGui':
+        return {
+          Enabled: true, Adornee: null, Size: '{5,0},{2,0}',
+          StudsOffset: { X: 0, Y: 0, Z: 0 }, StudsOffsetWorldSpace: { X: 0, Y: 0, Z: 0 },
+          AlwaysOnTop: false, MaxDistance: 1000, PlayerToHideFrom: null,
+          LightInfluence: 0, Brightness: 1
+        };
+      case 'SurfaceGui':
+        return {
+          Enabled: true, Adornee: null, Face: 'Front', AlwaysOnTop: false, MaxDistance: 1000,
+          ZOffset: 0, LightInfluence: 1, Brightness: 1, ToolPunchThroughDistance: 0,
+          SizingMode: 'PixelsPerStud', PixelsPerStud: 50
+        };
       case 'Frame':
+        return {
+          Visible: true, ClipsDescendants: false, AutomaticSize: 'None', BackgroundColor3: 'rgb(255,255,255)', BackgroundTransparency: 0,
+          BorderSizePixel: 1, ZIndex: 1, Size: '{0,200},{0,120}', Position: '{0,20},{0,20}'
+        };
       case 'ScrollingFrame':
         return {
-          Visible: true, BackgroundColor3: 'rgb(255,255,255)', BackgroundTransparency: 0,
-          Size: '{0,200},{0,120}', Position: '{0,20},{0,20}'
+          Visible: true, ClipsDescendants: true, BackgroundColor3: 'rgb(30,41,59)', BackgroundTransparency: 0,
+          CanvasSize: '{0,0},{2,0}', AutomaticCanvasSize: 'None', ScrollBarThickness: 12,
+          ScrollBarImageColor3: 'rgb(148,163,184)', ScrollBarImageTransparency: 0,
+          BorderSizePixel: 1, ZIndex: 1, Size: '{0,220},{0,160}', Position: '{0,20},{0,20}'
         };
       case 'TextButton':
         return {
-          Text: 'Button', Visible: true, TextColor3: 'rgb(255,255,255)',
-          BackgroundColor3: 'rgb(99,102,241)', BackgroundTransparency: 0,
+          Text: 'Button', RichText: false, Visible: true, AutoButtonColor: true, TextScaled: false, TextWrapped: false,
+          TextSize: 14, TextColor3: 'rgb(255,255,255)', TextXAlignment: 'Center', TextYAlignment: 'Center',
+          BackgroundColor3: 'rgb(99,102,241)', BackgroundTransparency: 0, BorderSizePixel: 1, ZIndex: 1,
           Size: '{0,160},{0,44}', Position: '{0,20},{0,20}'
         };
       case 'TextLabel':
         return {
-          Text: 'Label', Visible: true, TextColor3: 'rgb(238,242,255)',
+          Text: 'Label', RichText: false, Visible: true, TextColor3: 'rgb(238,242,255)', TextSize: 14,
+          TextStrokeTransparency: 1, TextStrokeColor3: 'rgb(0,0,0)',
           BackgroundColor3: 'rgb(19,27,46)', BackgroundTransparency: 0,
+          BorderSizePixel: 1, BorderColor3: 'rgb(27,42,53)', ZIndex: 1,
           Size: '{0,180},{0,40}', Position: '{0,20},{0,20}'
+        };
+      case 'ImageLabel':
+        return {
+          Image: '', ImageTransparency: 0, ImageColor3: 'rgb(255,255,255)',
+          Visible: true, BackgroundColor3: 'rgb(255,255,255)', BackgroundTransparency: 0,
+          BorderSizePixel: 1, ZIndex: 1, Size: '{0,100},{0,100}', Position: '{0,20},{0,20}'
+        };
+      case 'ViewportFrame':
+        return {
+          CurrentCamera: null, Ambient: 'rgb(200,200,200)', LightColor: 'rgb(140,140,140)',
+          LightDirection: { X: -1, Y: -1, Z: -1 }, Visible: true,
+          BackgroundColor3: 'rgb(30,41,59)', BackgroundTransparency: 0,
+          Size: '{0.2,0},{0.2,0}', Position: '{0,20},{0,20}'
+        };
+      case 'Camera':
+        return { FieldOfView: 70 };
+      case 'WorldModel':
+        return {};
+      case 'VideoFrame':
+        return {
+          Video: '', Playing: false, Looped: false, IsLoaded: true, TimePosition: 0, TimeLength: 10, Volume: 1,
+          Visible: true, BackgroundColor3: 'rgb(0,0,0)', BackgroundTransparency: 0,
+          Size: '{1,0},{1,0}', Position: '{0,0},{0,0}'
+        };
+      case 'ImageButton':
+        return {
+          Image: '', HoverImage: '', PressedImage: '', ImageTransparency: 0, ImageColor3: 'rgb(255,255,255)',
+          AutoButtonColor: true, Visible: true, BackgroundColor3: 'rgb(255,255,255)', BackgroundTransparency: 0,
+          BorderSizePixel: 1, ZIndex: 1, Size: '{0,100},{0,100}', Position: '{0,20},{0,20}'
         };
       case 'TextBox':
         return {
-          Text: '', PlaceholderText: 'Type here...', Visible: true,
-          TextColor3: 'rgb(238,242,255)', BackgroundColor3: 'rgb(15,23,42)', BackgroundTransparency: 0,
+          Text: '', RichText: false, PlaceholderText: 'Type here...', PlaceholderColor3: 'rgb(178,178,178)',
+          ClearTextOnFocus: true, MultiLine: false, TextEditable: true, TextScaled: false,
+          Visible: true, TextColor3: 'rgb(238,242,255)', BackgroundColor3: 'rgb(15,23,42)', BackgroundTransparency: 0,
           Size: '{0,180},{0,40}', Position: '{0,20},{0,20}'
         };
       case 'UICorner': return { CornerRadius: '0,8' };
       case 'UIListLayout':
-      case 'UIGridLayout': return { Padding: '0,6' };
-      case 'UIGradient': return { Rotation: 0 };
-      case 'ProximityPrompt': return { ActionText: 'Interact', HoldDuration: 0, Enabled: true };
+        return { Padding: '0,6', FillDirection: 'Vertical', HorizontalAlignment: 'Left', VerticalAlignment: 'Top', Wraps: false, SortOrder: 'LayoutOrder' };
+      case 'UIGridLayout':
+        return { CellPadding: '{0,5},{0,5}', CellSize: '{0,100},{0,100}', FillDirection: 'Horizontal', StartCorner: 'TopLeft', SortOrder: 'LayoutOrder' };
+      case 'UIPageLayout':
+        return { Padding: '0,0', EasingStyle: 'Back', EasingDirection: 'Out', TweenTime: 1, CurrentPage: null };
+      case 'UIGradient': return { Rotation: 0, Transparency: 0, Enabled: true };
+      case 'UIStroke':
+        return { ApplyStrokeMode: 'Contextual', Thickness: 1, Color: 'rgb(0,0,0)', LineJoinMode: 'Round', Transparency: 0, Enabled: true };
+      case 'UIScale':
+        return { Scale: 1 };
+      case 'UISizeConstraint':
+        return { MinSize: '0,0', MaxSize: 'inf,inf' };
+      case 'UITextSizeConstraint':
+        return { MinTextSize: 1, MaxTextSize: 100 };
+      case 'UIAspectRatioConstraint':
+        return { AspectRatio: 1 };
+      case 'UIPadding':
+        return { PaddingTop: '0,0', PaddingBottom: '0,0', PaddingLeft: '0,0', PaddingRight: '0,0' };
+      case 'ProximityPrompt':
+        return {
+          ActionText: 'Interact', ObjectText: '', HoldDuration: 0, KeyboardKeyCode: 'E',
+          MaxActivationDistance: 10, Exclusivity: 'OnePerButton', Enabled: true
+        };
+      case 'Attachment':
+        return { Position: { X: 0, Y: 0, Z: 0 }, Visible: false };
       case 'IntValue':
       case 'NumberValue': return { Value: 0 };
       case 'StringValue': return { Value: '' };
       case 'BoolValue': return { Value: false };
-      case 'Sound': return { SoundId: '', Volume: 0.5, PlaybackSpeed: 1, Looped: false };
+      case 'Tool':
+        return { ToolTip: '', TextureId: '', CanBeDropped: true, RequiresHandle: true, ManualActivationOnly: false, Scale: 1 };
+      case 'Sound': return { SoundId: '', Volume: 0.5, PlaybackSpeed: 1, TimePosition: 0, Looped: false };
+      case 'SoundGroup': return { Volume: 0.5 };
       case 'Team': return { TeamColor: 'Bright blue', AutoAssignable: true };
       case 'Lighting': return { ClockTime: 14, Brightness: 2, Ambient: 'rgb(138,138,138)', FogStart: 0, FogEnd: 100000, GlobalShadows: true };
       default: return {};
@@ -98,6 +175,7 @@ window.LuauQuest.Engine.Instances = (function () {
         const entry = { fn, active: true }; listeners.push(entry);
         const conn = { _isSignal: true, Connected: true, Disconnect: function () { entry.active = false; conn.Connected = false; } }; return conn;
       },
+      Wait: function () { return null; },
       Once: function (fn) {
         if (typeof fn !== 'function') throw new Error(`:${name}:Once() يتطلب دالة (function).`);
         const entry = { fn, active: true, once: true }; listeners.push(entry);
@@ -118,8 +196,8 @@ window.LuauQuest.Engine.Instances = (function () {
     if (clsName === target || target === 'Instance') return true;
     if (target === 'BasePart' && (clsName === 'Part' || clsName === 'SpawnLocation')) return true;
     if (target === 'LuaSourceContainer' && ['Script', 'LocalScript', 'ModuleScript'].includes(clsName)) return true;
-    if (target === 'GuiObject' && ['Frame', 'ScrollingFrame', 'TextButton', 'TextLabel', 'TextBox'].includes(clsName)) return true;
-    if (target === 'GuiButton' && clsName === 'TextButton') return true;
+    if (target === 'GuiObject' && ['Frame', 'ScrollingFrame', 'TextButton', 'TextLabel', 'TextBox', 'ImageLabel', 'ImageButton', 'VideoFrame', 'ViewportFrame'].includes(clsName)) return true;
+    if (target === 'GuiButton' && (clsName === 'TextButton' || clsName === 'ImageButton')) return true;
     if (target === 'ValueBase' && ['IntValue', 'NumberValue', 'StringValue', 'BoolValue'].includes(clsName)) return true;
     return false;
   }
@@ -226,6 +304,7 @@ window.LuauQuest.Engine.Instances = (function () {
         const copy = createInstance(this.ClassName, this.Name, extractProps(this), logger);
         children.forEach(c => { const cc = c.Clone(); setParent(cc, copy); }); return copy;
       },
+      Remove: function () { setParent(this, null); },
       Destroy: function () {
         destroying._fire();
         setParent(this, null);
@@ -293,22 +372,71 @@ window.LuauQuest.Engine.Instances = (function () {
       };
     } else if (className === 'BindableEvent') {
       base.Event = createSignal('Event', logger); base.Fire = (...args) => base.Event._fire(...args);
+    } else if (className === 'BindableFunction') {
+      base.OnInvoke = null;
+      base.Invoke = (...args) => {
+        if (typeof base.OnInvoke !== 'function') throw new Error(`BindableFunction "${base.Name}" ليس لديه OnInvoke!`);
+        return base.OnInvoke(...args);
+      };
     } else if (className === 'ClickDetector') {
       base.MouseClick = createSignal('MouseClick', logger);
     } else if (className === 'ProximityPrompt') {
       base.Triggered = createSignal('Triggered', logger);
-    } else if (className === 'TextButton') {
+      base.TriggerEnded = createSignal('TriggerEnded', logger);
+    } else if (className === 'Camera') {
+      const T = window.LuauQuest.Engine.Types;
+      base.CFrame = T ? T.CFrame.new(0, 0, 0) : null;
+    } else if (className === 'ViewportFrame') {
+      base.MouseEnter = createSignal('MouseEnter', logger);
+      base.MouseLeave = createSignal('MouseLeave', logger);
+    } else if (className === 'TextButton' || className === 'ImageButton') {
       base.MouseButton1Click = createSignal('MouseButton1Click', logger);
+      base.MouseButton2Click = createSignal('MouseButton2Click', logger);
+      base.MouseEnter = createSignal('MouseEnter', logger);
+      base.MouseLeave = createSignal('MouseLeave', logger);
     } else if (className === 'TextBox') {
+      base._isFocused = false;
+      base.Focused = createSignal('Focused', logger);
       base.FocusLost = createSignal('FocusLost', logger);
+      base.CaptureFocus = function () {
+        if (!base._isFocused) {
+          base._isFocused = true;
+          if (base.ClearTextOnFocus) base.Text = '';
+          base.Focused._fire();
+        }
+      };
+      base.IsFocused = function () { return Boolean(base._isFocused); };
+      base.ReleaseFocus = function (submitted = false) {
+        if (base._isFocused) {
+          base._isFocused = false;
+          base.FocusLost._fire(Boolean(submitted));
+        }
+      };
     } else if (['Script', 'LocalScript', 'ModuleScript'].includes(className)) {
       base.Source = '';
       if (className !== 'ModuleScript') base.Disabled = false;
+    } else if (className === 'VideoFrame') {
+      base.Ended = createSignal('Ended', logger);
+      base.Play = function () { base.Playing = true; if (logger) logger('sys', 'Event', `VideoFrame "${base.Name}":Play()`); };
+      base.Pause = function () { base.Playing = false; if (logger) logger('sys', 'Event', `VideoFrame "${base.Name}":Pause()`); };
+    } else if (className === 'UIPageLayout') {
+      base._pageIdx = 0;
+      base.Next = function () { base._pageIdx += 1; };
+      base.Previous = function () { base._pageIdx = Math.max(0, base._pageIdx - 1); };
+      base.JumpTo = function (page) { base.CurrentPage = page || null; };
+    } else if (className === 'Tool') {
+      base.Equipped = createSignal('Equipped', logger);
+      base.Unequipped = createSignal('Unequipped', logger);
+      base.Activated = createSignal('Activated', logger);
+      base.Deactivated = createSignal('Deactivated', logger);
+      base.Activate = function () { base.Activated._fire(); };
+      base.ScaleTo = function (s) { base.Scale = Number(s) || 1; };
     } else if (className === 'Sound') {
       base.IsPlaying = false;
       base.Ended = createSignal('Ended', logger);
       base.Play = function () { base.IsPlaying = true; if (logger) logger('sys', 'Event', `Sound "${base.Name}":Play()`); };
       base.Pause = function () { base.IsPlaying = false; };
+      base.Resume = function () { base.IsPlaying = true; };
       base.Stop = function () { base.IsPlaying = false; base.Ended._fire(base.SoundId); };
     }
 

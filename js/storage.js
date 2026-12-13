@@ -15,7 +15,8 @@ window.LuauQuest.Storage = (function () {
     roadblockMedals: {},
     savedDrafts: {},
     roadmapView: 'map',
-    activeTrack: 'beginner'
+    activeTrack: 'beginner',
+    srs: {}
   });
 
   function sanitizeStringArray(arr, maxLen = 200) {
@@ -56,6 +57,23 @@ window.LuauQuest.Storage = (function () {
     return out;
   }
 
+  function sanitizeSrs(obj) {
+    const out = {};
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+    let count = 0;
+    for (const [k, v] of Object.entries(obj)) {
+      if (!isSafeKey(k) || k.length > 120 || count >= 1500) continue;
+      if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
+      const box = Number.isInteger(v.box) && v.box >= 0 && v.box <= 5 ? v.box : 0;
+      const nextDue = typeof v.nextDue === 'number' && Number.isFinite(v.nextDue) && v.nextDue >= 0 ? Math.floor(v.nextDue) : 0;
+      const reps = Number.isInteger(v.reps) && v.reps >= 0 ? v.reps : 0;
+      const lapses = Number.isInteger(v.lapses) && v.lapses >= 0 ? v.lapses : 0;
+      out[k] = { box, nextDue, reps, lapses };
+      count++;
+    }
+    return out;
+  }
+
   function sanitizeState(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return defaultState();
     const xp = (typeof raw.xp === 'number' && Number.isFinite(raw.xp) && raw.xp >= 0 && raw.xp <= 1000000) ? Math.floor(raw.xp) : 0;
@@ -69,7 +87,8 @@ window.LuauQuest.Storage = (function () {
       roadblockMedals: sanitizeRecordOfArrays(raw.roadblockMedals),
       savedDrafts: sanitizeDrafts(raw.savedDrafts),
       roadmapView,
-      activeTrack
+      activeTrack,
+      srs: sanitizeSrs(raw.srs)
     };
   }
 
@@ -128,6 +147,15 @@ window.LuauQuest.Storage = (function () {
     return { newlyEarned: false, state };
   }
 
+  function updateSrsItem(itemId, entry, xpReward = 0) {
+    const state = load();
+    if (!state.srs) state.srs = {};
+    if (isSafeKey(itemId)) state.srs[itemId] = entry;
+    if (xpReward > 0) state.xp += xpReward;
+    save(state);
+    return state;
+  }
+
   function saveDraft(key, data) { const s = load(); s.savedDrafts[key] = data; save(s); }
   function clearDraft(key) { const s = load(); delete s.savedDrafts[key]; save(s); }
   function getDraft(key) { return load().savedDrafts[key]; }
@@ -159,6 +187,6 @@ window.LuauQuest.Storage = (function () {
 
   return {
     load, save, setRoadmapView, setActiveTrack, markQuestionSolved, completeLesson,
-    awardMedal, saveDraft, clearDraft, getDraft, exportJSON, importJSON, reset
+    awardMedal, updateSrsItem, saveDraft, clearDraft, getDraft, exportJSON, importJSON, reset
   };
 })();

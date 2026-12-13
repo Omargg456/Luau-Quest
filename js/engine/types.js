@@ -244,7 +244,13 @@ window.LuauQuest.Engine.Types = (function () {
     RaycastFilterType: buildEnumGroup('RaycastFilterType', ['Exclude','Include']),
     PlaybackState: buildEnumGroup('PlaybackState', ['Begin','Delayed','Playing','Paused','Completed','Cancelled']),
     UserInputState: buildEnumGroup('UserInputState', ['Begin','Change','End','Cancel','None']),
-    ContextActionResult: buildEnumGroup('ContextActionResult', ['Sink','Pass'])
+    ContextActionResult: buildEnumGroup('ContextActionResult', ['Sink','Pass']),
+    AutomaticSize: buildEnumGroup('AutomaticSize', ['None','X','Y','XY']),
+    NormalId: buildEnumGroup('NormalId', ['Front','Back','Top','Bottom','Left','Right']),
+    SurfaceGuiSizingMode: buildEnumGroup('SurfaceGuiSizingMode', ['PixelsPerStud','FixedSize']),
+    ProximityPromptExclusivity: buildEnumGroup('ProximityPromptExclusivity', ['OnePerButton','OneGlobally','AlwaysShow']),
+    ApplyStrokeMode: buildEnumGroup('ApplyStrokeMode', ['Contextual','Border']),
+    LineJoinMode: buildEnumGroup('LineJoinMode', ['Round','Bevel','Miter'])
   });
 
 

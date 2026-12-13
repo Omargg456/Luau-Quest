@@ -98,6 +98,18 @@ window.LuauQuest.Engine.StdLib = (function () {
           return idx >= 0 ? multi(start + idx + 1, start + idx + String(pat).length) : null;
         }
       },
+      gmatch: (s, pat) => {
+        const str = String(s);
+        const re = luaPatternToRegex(pat, 'g');
+        const matches = [];
+        let m;
+        while ((m = re.exec(str)) !== null) {
+          if (m[0] === '') { re.lastIndex++; continue; }
+          matches.push(m.length > 1 ? (m.length === 2 ? m[1] : multi(...m.slice(1))) : m[0]);
+        }
+        let idx = 0;
+        return () => (idx < matches.length ? matches[idx++] : null);
+      },
       match: (s, pat, init = 1) => {
         const slice = String(s).slice(Math.max(0, (Number(init) || 1) - 1));
         const m = slice.match(luaPatternToRegex(pat));
@@ -203,7 +215,15 @@ window.LuauQuest.Engine.StdLib = (function () {
       modf: (x) => { const i = Math.trunc(x); return multi(i, x - i); },
       lerp: (a, b, t) => a + (b - a) * t,
       clamp: (x, lo, hi) => Math.max(lo, Math.min(hi, x)),
-      random: (a, b) => a === undefined ? Math.random() : b === undefined ? Math.floor(Math.random() * a) + 1 : Math.floor(Math.random() * (b - a + 1)) + a,
+      random: (a, b) => {
+        if (a === undefined) return Math.random();
+        if (b === undefined) {
+          if (a < 1) throw new Error("invalid argument #1 to 'random' (interval is empty)");
+          return Math.floor(Math.random() * a) + 1;
+        }
+        if (a > b) throw new Error("invalid argument #2 to 'random' (interval is empty)");
+        return Math.floor(Math.random() * (b - a + 1)) + a;
+      },
       randomseed: () => {}
     });
 
@@ -213,6 +233,12 @@ window.LuauQuest.Engine.StdLib = (function () {
         return { _isCoroutine: true, _fn: fn, _gen: null, _status: 'suspended' };
       },
       status: (co) => (co && co._isCoroutine ? co._status : 'dead'),
+      close: (co) => {
+        if (!co || !co._isCoroutine) return multi(false, 'expected thread');
+        co._status = 'dead';
+        co._gen = null;
+        return multi(true);
+      },
       running: () => activeCoroutines[activeCoroutines.length - 1] || null,
       isyieldable: () => activeCoroutines.length > 0,
       yield: (...vals) => {

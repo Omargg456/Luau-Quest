@@ -2,7 +2,7 @@
 
 /* ==================== 12. APP BOOTSTRAP (v5.0) ==================== */
 (function () {
-  const { Storage, Quiz, RoadblockArena, Sandbox, Security } = window.LuauQuest;
+  const { Storage, Quiz, RoadblockArena, Sandbox, Security, SRS, ReviewUI } = window.LuauQuest;
   const { escapeHtml, formatInline, formatRichText, safeUrl, safeCopyText } = Security;
   let activeCategory = 'الكل';
 
@@ -18,6 +18,7 @@
     if (name === 'roadmap') renderRoadmap();
     if (name === 'toolbox') renderToolbox();
     if (name === 'sandbox') Sandbox.init(showToast);
+    if (name === 'review' && ReviewUI) ReviewUI.render(updateHeaderStats, showToast);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -31,6 +32,8 @@
     document.getElementById('stat-medals').textContent = totalMedals;
     document.getElementById('stat-progress').textContent = pct + '%';
     document.getElementById('toolbox-count').textContent = state.unlockedTools.length;
+    const dueEl = document.getElementById('review-due-count');
+    if (dueEl && SRS) dueEl.textContent = SRS.getStats(state).dueCount;
     document.getElementById('hero-progress-text').textContent = `${doneLessons}/${availableIds.length} دروس متاحة • ${brokenRbs}/${rbKeys.length} بوابات`;
     document.getElementById('hero-progress-fill').style.width = pct + '%';
     const ctaBtn = document.getElementById('hero-continue-btn');
